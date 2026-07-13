@@ -1,0 +1,1457 @@
+<title>The Spatial Computer — Interactive Tutorial</title>
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --bg: #F7F8FA;
+    --panel: #FFFFFF;
+    --panel-2: #F1F3F6;
+    --ink: #1B222C;
+    --ink-2: #49586B;
+    --ink-3: #8593A4;
+    --line: #DCE2EA;
+    --grid-line: #E9EDF2;
+    --copper: #B45309;
+    --copper-ink: #9A4707;
+    --copper-soft: rgba(180, 83, 9, 0.13);
+    --teal: #0891B2;
+    --teal-soft: rgba(8, 145, 178, 0.12);
+    --violet: #7C3AED;
+    --violet-soft: rgba(124, 58, 237, 0.10);
+    --good: #15803D;
+    --good-soft: rgba(21, 128, 61, 0.12);
+    --bad: #B42318;
+    --halo: #FFFFFF;
+    --badge-teal: #0E7490;
+    --badge-violet: #6D28D9;
+    --badge-text: #FFFFFF;
+    --teal-text: #0E7490;
+    --violet-text: #6D28D9;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151B;
+      --panel: #171E27;
+      --panel-2: #1C242F;
+      --ink: #E8EDF2;
+      --ink-2: #A9B5C2;
+      --ink-3: #6C7885;
+      --line: #2A3441;
+      --grid-line: #1D2631;
+      --copper: #C9702F;
+      --copper-ink: #E0904F;
+      --copper-soft: rgba(201, 112, 47, 0.16);
+      --teal: #1E97AE;
+      --teal-soft: rgba(30, 151, 174, 0.16);
+      --violet: #8E67EE;
+      --violet-soft: rgba(142, 103, 238, 0.14);
+      --good: #3FA36C;
+      --good-soft: rgba(63, 163, 108, 0.15);
+      --bad: #E5726A;
+      --halo: #171E27;
+      --badge-teal: #3FC0D8;
+      --badge-violet: #A78BFA;
+      --badge-text: #0E1319;
+      --teal-text: #4CC9E0;
+      --violet-text: #B7A3F8;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F7F8FA; --panel: #FFFFFF; --panel-2: #F1F3F6;
+    --ink: #1B222C; --ink-2: #49586B; --ink-3: #8593A4;
+    --line: #DCE2EA; --grid-line: #E9EDF2;
+    --copper: #B45309; --copper-ink: #9A4707; --copper-soft: rgba(180,83,9,0.13);
+    --teal: #0891B2; --teal-soft: rgba(8,145,178,0.12);
+    --violet: #7C3AED; --violet-soft: rgba(124,58,237,0.10);
+    --good: #15803D; --good-soft: rgba(21,128,61,0.12);
+    --bad: #B42318;
+    --halo: #FFFFFF;
+    --badge-teal: #0E7490; --badge-violet: #6D28D9; --badge-text: #FFFFFF;
+    --teal-text: #0E7490; --violet-text: #6D28D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151B; --panel: #171E27; --panel-2: #1C242F;
+    --ink: #E8EDF2; --ink-2: #A9B5C2; --ink-3: #6C7885;
+    --line: #2A3441; --grid-line: #1D2631;
+    --copper: #C9702F; --copper-ink: #E0904F; --copper-soft: rgba(201,112,47,0.16);
+    --teal: #1E97AE; --teal-soft: rgba(30,151,174,0.16);
+    --violet: #8E67EE; --violet-soft: rgba(142,103,238,0.14);
+    --good: #3FA36C; --good-soft: rgba(63,163,108,0.15);
+    --bad: #E5726A;
+    --halo: #171E27;
+    --badge-teal: #3FC0D8; --badge-violet: #A78BFA; --badge-text: #0E1319;
+    --teal-text: #4CC9E0; --violet-text: #B7A3F8;
+  }
+
+  /* ---------- base ---------- */
+  html { background: var(--bg); }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.68;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 90px; }
+  .prose { max-width: 66ch; }
+  p { margin: 0 0 1.05em; }
+  a { color: var(--copper-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  strong { font-weight: 650; }
+  em { font-style: italic; }
+  code, .m { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); border-radius: 4px; padding: 0.08em 0.35em; }
+  sub, sup { line-height: 0; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; border-radius: 4px; }
+
+  /* ---------- header ---------- */
+  header { padding: 64px 0 8px; }
+  .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+    color: var(--copper-ink); text-transform: uppercase; margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5.4vw, 46px);
+    line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .byline { font-family: var(--sans); font-size: 14px; color: var(--ink-2); line-height: 1.6; max-width: 60ch; }
+  .byline a { color: var(--ink-2); }
+  .hero-strip { margin: 30px 0 6px; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 8px; font-family: var(--sans); }
+  .toc a {
+    font-size: 13px; color: var(--ink-2); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: var(--panel);
+  }
+  .toc a:hover { border-color: var(--copper); color: var(--copper-ink); }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 66px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px;
+  }
+  .eyebrow b { color: var(--copper-ink); font-weight: 600; }
+  h2 {
+    font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.22;
+    margin: 0 0 16px; letter-spacing: -0.005em; text-wrap: balance;
+  }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; margin: 1.5em 0 0.5em; }
+
+  .defs { border-left: 3px solid var(--copper); background: var(--panel); border-radius: 0 8px 8px 0;
+    padding: 14px 18px; margin: 20px 0; font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); }
+  .defs dt { font-weight: 650; color: var(--ink); display: inline; }
+  .defs dd { display: inline; margin: 0; }
+  .defs div { margin: 6px 0; }
+
+  /* ---------- sim card ---------- */
+  .sim {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    margin: 28px 0; overflow: hidden;
+  }
+  .sim-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+    padding: 13px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2);
+  }
+  .sim-tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--copper-ink); }
+  .sim-title { font-family: var(--sans); font-weight: 650; font-size: 15.5px; color: var(--ink); }
+  .sim-bounds { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-left: auto; }
+  .sim-body {
+    padding: 20px 18px 8px;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 22px 100%;
+    background-color: transparent;
+  }
+  .canvas { display: flex; justify-content: center; }
+  .canvas svg { max-width: 100%; height: auto; display: block; }
+  .scrollx { overflow-x: auto; padding-bottom: 6px; }
+  .scrollx svg { display: block; margin: 0 auto; }
+  .scrollx svg:not(.wide) { max-width: 100%; height: auto; }
+  .hero-strip svg { max-width: 100%; height: auto; display: block; }
+
+  .sim-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 14px 18px 4px; font-family: var(--sans);
+  }
+  .btn {
+    font-family: var(--sans); font-size: 14px; font-weight: 550; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; line-height: 1;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--copper); color: var(--copper-ink); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn.arrow { font-size: 16px; padding: 9px 16px; font-weight: 700; }
+  .step-label { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); min-width: 86px; text-align: center; }
+  .ticks { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .tick { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink-2); background: transparent; padding: 0; cursor: pointer; }
+  .tick.done { background: var(--ink-2); border-color: var(--ink-2); }
+  .tick.cur { background: var(--copper); border-color: var(--copper); transform: scale(1.25); }
+  .spacer { flex: 1; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    font-family: var(--sans); font-size: 13px; padding: 7px 12px; border: none; cursor: pointer;
+    background: var(--panel); color: var(--ink-2);
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--copper-soft); color: var(--copper-ink); font-weight: 600; }
+
+  .caption {
+    font-family: var(--sans); font-size: 14.5px; line-height: 1.62; color: var(--ink-2);
+    padding: 12px 18px 14px; min-height: 4.4em;
+  }
+  .caption strong, .caption b { color: var(--ink); font-weight: 650; }
+  .caption .m { font-size: 0.88em; }
+  .caption .ok { color: var(--good); font-weight: 650; }
+  .caption .bad, .check-strip .bad { color: var(--bad); font-weight: 650; }
+  #play-canvas rect[role="button"]:focus-visible { outline: none; stroke: var(--copper); stroke-width: 2.5px; }
+
+  .meters {
+    display: flex; flex-wrap: wrap; gap: 10px; padding: 0 18px 18px; font-family: var(--mono);
+  }
+  .meter {
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2);
+    padding: 8px 14px; min-width: 108px;
+  }
+  .meter .lbl { font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+  .meter .val { font-size: 21px; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 2px; }
+  .meter.energy .val { color: var(--copper-ink); }
+  .meter .sub { font-size: 11px; color: var(--ink-3); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 18px 10px; font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); }
+  .legend .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* ---------- figure: bar comparison ---------- */
+  .fig {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    padding: 18px 20px; margin: 24px 0; font-family: var(--sans);
+  }
+  .fig-title { font-size: 14px; font-weight: 650; color: var(--ink); margin-bottom: 3px; }
+  .fig-sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 14px; }
+  .bar-row { display: grid; grid-template-columns: 200px 1fr 64px; align-items: center; gap: 12px; margin: 9px 0; font-size: 13px; }
+  .bar-row .lbl { color: var(--ink-2); text-align: right; line-height: 1.3; }
+  .bar-track { height: 16px; border-radius: 4px 4px 4px 4px; position: relative; }
+  .bar-fill { height: 100%; border-radius: 3px; background: var(--ink-3); opacity: 0.55; }
+  .bar-row.win .bar-fill { background: var(--copper); opacity: 1; }
+  .bar-row .val { font-family: var(--mono); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .bar-row.win .val { color: var(--copper-ink); font-weight: 600; }
+  .fig-note { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.55; }
+  @media (max-width: 560px) { .bar-row { grid-template-columns: 118px 1fr 56px; } }
+
+  /* ---------- table ---------- */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 24px 0; }
+  table.bounds { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 13.5px; min-width: 640px; }
+  table.bounds th {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-3); text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600;
+  }
+  table.bounds td { padding: 10px 14px; border-bottom: 1px solid var(--grid-line); color: var(--ink-2); }
+  table.bounds tr:last-child td { border-bottom: none; }
+  table.bounds td.p { color: var(--ink); font-weight: 550; }
+  table.bounds td.f { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.bounds tr.hl td { background: var(--copper-soft); }
+
+  /* ---------- cannon grid (HTML) ---------- */
+  .cannon-stage { position: relative; margin: 0 auto; }
+  .cannon-cell {
+    position: absolute; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+    box-sizing: border-box;
+  }
+  .cannon-cell .cval {
+    position: absolute; left: 0; right: 0; bottom: 7px; text-align: center;
+    font-family: var(--mono); font-size: 17px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .cannon-cell .cl {
+    position: absolute; top: 3px; left: 6px; font-family: var(--mono); font-size: 9px; color: var(--ink-3);
+  }
+  .cannon-cell.mul { animation: mulflash 0.7s ease; }
+  @keyframes mulflash { 0% { background: var(--copper-soft); } 100% { background: var(--panel); } }
+  .chip {
+    position: absolute; width: 30px; height: 24px; border-radius: 6px;
+    font-family: var(--mono); font-size: 13px; font-weight: 650; line-height: 24px; text-align: center;
+    transition: transform 0.5s cubic-bezier(0.3, 0, 0.25, 1);
+    will-change: transform;
+  }
+  .chip.a { background: var(--teal-soft); color: var(--teal-text); border: 1px solid var(--teal); }
+  .chip.b { background: var(--violet-soft); color: var(--violet-text); border: 1px solid var(--violet); }
+  .chip.warp { animation: warpIn 0.5s ease; }
+  @keyframes warpIn { from { opacity: 0; } }
+  .hint { font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
+  @media (prefers-reduced-motion: reduce) {
+    .chip { transition: none; }
+    .chip.warp { animation: none; }
+    .cannon-cell.mul { animation: none; background: var(--copper-soft); }
+    * { scroll-behavior: auto !important; }
+  }
+
+  .check-strip { font-family: var(--sans); font-size: 13.5px; padding: 0 18px 14px; color: var(--ink-2); }
+  .check-strip .okpill {
+    display: inline-block; background: var(--good-soft); color: var(--good);
+    border-radius: 999px; padding: 3px 12px; font-weight: 650; font-size: 13px;
+  }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding-top: 22px;
+    font-family: var(--sans); font-size: 13px; color: var(--ink-3); line-height: 1.7; }
+  footer .cite { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 12px 14px; margin-top: 10px; color: var(--ink-2); overflow-x: auto; }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Interactive paper companion · arXiv 2205.04934</div>
+  <h1>The Spatial Computer:<br>energy&#8209;efficient parallel algorithms you can step through</h1>
+  <p class="byline">
+    An interactive tour of <a href="https://arxiv.org/abs/2205.04934"><em>“The spatial computer: A model for
+    energy-efficient parallel computation”</em></a> by Lukas Gianinazzi, Tal Ben-Nun, Maciej Besta, Saleh Ashkboos,
+    Yves Baumann, Piotr Luczynski, and Torsten Hoefler (ETH Zürich). Four simulators below let you walk through the
+    model and its algorithms one message at a time — use the <b>◀ ▶</b> buttons.
+  </p>
+  <div class="hero-strip" id="hero-strip" aria-hidden="true"></div>
+  <nav class="toc">
+    <a href="#model">§1 The model</a>
+    <a href="#broadcast">§2 Broadcast</a>
+    <a href="#scan">§3 Scan on a Z-order curve</a>
+    <a href="#cannon">§4 Cannon’s matmul</a>
+    <a href="#beyond">§5 Sorting, selection &amp; beyond</a>
+  </nav>
+</header>
+
+<!-- ================= §1 THE MODEL ================= -->
+<section id="model">
+  <div class="eyebrow"><b>§1</b> · The model</div>
+  <h2>Communication costs distance</h2>
+  <div class="prose">
+    <p>
+      On large chips, moving data — not computing with it — dominates the energy bill. Reaching an off-chip memory
+      module costs orders of magnitude more energy than staying on-chip, and even on-chip, the farther the
+      destination the more energy a message burns — which is why hardware has
+      drifted toward <em>spatial architectures</em>: wafer-scale engines (Cerebras WSE), hierarchical many-cores
+      (Mempool, Manticore), and coarse-grained reconfigurable arrays.
+    </p>
+    <p>
+      The paper’s model makes this explicit. Processors sit on an unbounded 2-D grid, each with <em>constant-size</em>
+      local memory. In every synchronous time-step a processor may send one constant-size message to <em>any</em>
+      other processor, dequeue one received message, and do O(1) arithmetic. There is no fixed topology — instead,
+      sending a message from <span class="m">p(i,j)</span> to <span class="m">p(x,y)</span> costs
+      <span class="m">|x−i| + |y−j|</span> units of <strong>energy</strong> (its Manhattan distance).
+      Three quantities describe a computation:
+    </p>
+  </div>
+  <dl class="defs">
+    <div><dt>Energy E.</dt> <dd>The sum of the distances traveled by all messages. The battery drained.</dd></div>
+    <div><dt>Depth D.</dt> <dd>The longest chain of messages that consecutively depend on each other. A proxy for time when far links have low latency (hierarchical many-cores).</dd></div>
+    <div><dt>Wire-depth D<sub>w</sub>.</dt> <dd>The largest total <em>distance</em> along any dependency chain. A proxy for time when latency grows with distance (mesh-like dataflow chips).</dd></div>
+  </dl>
+  <div class="prose">
+    <p>
+      Try it. Click any two processors to send a message; the cost is the Manhattan distance between them. Messages
+      are independent by default — but start a new message on a cell where an earlier one <em>landed</em> and it
+      automatically <em>chains</em> onto that message (it can only depart after its input arrives). Build a few chains
+      and watch depth and wire-depth separate from energy.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-play">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 01</span>
+      <span class="sim-title">Message playground — an 8×8 corner of the chip</span>
+      <span class="sim-bounds">cost(p→q) = |Δrow| + |Δcol|</span>
+    </div>
+    <div class="sim-controls" id="play-controls"></div>
+    <div class="sim-body"><div class="canvas" id="play-canvas"></div></div>
+    <div class="caption" id="play-caption"></div>
+    <div class="meters" id="play-meters"></div>
+  </div>
+</section>
+
+<!-- ================= §2 BROADCAST ================= -->
+<section id="broadcast">
+  <div class="eyebrow"><b>§2</b> · Communication primitives</div>
+  <h2>Broadcast: why the shape of the machine matters</h2>
+  <div class="prose">
+    <p>
+      Processor <span class="m">p(0,0)</span> knows a value; all <em>n</em> processors need it. Since each processor
+      can send only one message per step, every efficient broadcast is a tree. The surprise is that <em>where the
+      processors sit</em> changes the price of that tree.
+    </p>
+    <p>
+      On a 1-D line of <em>n</em> processors, a binary broadcast tree pays about <span class="m">n/2</span> energy
+      at <em>every</em> level — halving the segments doubles their number, so each round of messages covers the same
+      total distance: <strong>Θ(n log n)</strong> energy. On a <span class="m">√n × √n</span> square, the paper’s
+      recursive scheme sends the value to the top-left corners of the other three quadrants and recurses. Now each
+      round’s messages shrink geometrically while their number quadruples — the series is dominated by the last,
+      short-range level, giving <strong>Θ(n)</strong> energy (Lemma 2.2; in general
+      <span class="m">O(hw + h·log h)</span> on an <span class="m">h×w</span> grid — linear unless the grid is
+      exponentially taller than wide). Depth is <span class="m">O(log n)</span> either way.
+    </p>
+    <p>Step through both layouts of the same 64 processors — drawn as in the paper’s Fig. 1: filled dots hold the
+    value, dotted boxes outline the subgrids being seeded, copper arrows are the current round, faded arrows are
+    past rounds.</p>
+  </div>
+
+  <div class="sim" id="sim-bcast">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 02</span>
+      <span class="sim-title">Broadcast from p(0,0) to 64 processors</span>
+      <span class="sim-bounds">2-D: Θ(n) energy · O(log n) depth</span>
+    </div>
+    <div class="sim-controls" id="bcast-controls"></div>
+    <div class="sim-body"><div class="scrollx" id="bcast-canvas"></div></div>
+    <div class="caption" id="bcast-caption"></div>
+    <div class="meters" id="bcast-meters"></div>
+  </div>
+
+  <div class="fig" id="bcast-fig">
+    <div class="fig-title">Total energy to broadcast to n = 64 processors</div>
+    <div class="fig-sub">Exact counts for the three strategies you can simulate above</div>
+    <div class="bar-row"><div class="lbl">Star: root sends to each processor directly (8×8)</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="val">448</div></div>
+    <div class="bar-row"><div class="lbl">Binary tree on a 64×1 line — Θ(n log n)</div><div class="bar-track"><div class="bar-fill" style="width:42.9%"></div></div><div class="val">192</div></div>
+    <div class="bar-row win"><div class="lbl">Recursive quadrants on an 8×8 square — Θ(n)</div><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><div class="val">112</div></div>
+    <div class="fig-note">
+      The star also violates the model’s one-message-per-step rule (it needs 63 sequential sends from the root);
+      it is shown as the “no algorithmic idea” baseline of Θ(n√n) energy. The gap between line and square widens as
+      n grows — that is Θ(n log n) vs Θ(n). A <em>reduce</em> runs the 2-D pattern in reverse (same bounds), and
+      reduce + broadcast gives an all-reduce.
+    </div>
+  </div>
+</section>
+
+<!-- ================= §3 SCAN ================= -->
+<section id="scan">
+  <div class="eyebrow"><b>§3</b> · Communication primitives</div>
+  <h2>Parallel scan on a Z-order curve</h2>
+  <div class="prose">
+    <p>
+      A <em>scan</em> (prefix sum) turns <span class="m">A₀, A₁, …, A₉₉₉</span> into
+      <span class="m">A₀, A₀+A₁, A₀+A₁+A₂, …</span> — a workhorse inside sorting, filtering, and load balancing.
+      The classic up-sweep/down-sweep algorithm has O(log n) depth, but on a spatial computer the <em>data layout</em>
+      decides its energy. Row-major order is a trap: logically adjacent elements at the end of one row and the start
+      of the next are far apart on the chip.
+    </p>
+    <p>
+      The fix is to store the array along a <strong>Z-order (Morton) curve</strong>: visit the four quadrants
+      recursively — top-left, top-right, bottom-left, bottom-right. Any aligned block of 4<sup>k</sup> consecutive
+      indices then lives inside a small 2<sup>k</sup>×2<sup>k</sup> subgrid, and walking every edge of the curve costs
+      only O(n) energy total (Observation 1).
+    </p>
+    <p>
+      The scan builds a <strong>4-ary summation tree over quadrants</strong>. In the <em>up-sweep</em>, each subgrid’s
+      total is collected at a designated cell — the root of a height-<em>i</em> subtree sits at Z-index <em>i</em> of
+      its subgrid (paper Fig. 2a). In the <em>down-sweep</em>, each subgrid root receives the sum <em>x</em> of
+      everything before its subgrid and forwards <span class="m">x + s₀ + … + s<sub>i−1</sub></span> to its
+      <em>i</em>-th quadrant. At the leaves, each processor adds its own value: the inclusive prefix sum. Total:
+      <strong>Θ(n) energy, O(log n) depth, O(√n) wire-depth</strong>. (The paper routes down-sweep values via each
+      subgrid’s top-left processor; our simulator sends them along the up-sweep’s wires in reverse — the bounds are
+      identical, and the symmetry is easier to see.)
+    </p>
+  </div>
+
+  <div class="sim" id="sim-scan">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 03</span>
+      <span class="sim-title">Up-sweep / down-sweep in Z-order</span>
+      <span class="sim-bounds">Θ(n) energy · O(log n) depth · O(√n) wire-depth</span>
+    </div>
+    <div class="sim-controls" id="scan-controls"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--teal)"></span>subtree sum (up-sweep)</span>
+      <span><span class="sw" style="background:var(--violet)"></span>prefix offset (down-sweep)</span>
+      <span><span class="sw" style="background:var(--copper)"></span>message</span>
+      <span><span class="sw" style="background:var(--good)"></span>final prefix sum</span>
+    </div>
+    <div class="sim-body"><div class="scrollx" id="scan-canvas"></div></div>
+    <div class="caption" id="scan-caption"></div>
+    <div class="meters" id="scan-meters"></div>
+  </div>
+</section>
+
+<!-- ================= §4 CANNON ================= -->
+<section id="cannon">
+  <div class="eyebrow"><b>§4</b> · Matrix multiplication</div>
+  <h2>Cannon’s algorithm: matmul that never leaves home</h2>
+  <div class="prose">
+    <p>
+      To multiply two n×n matrices, the tempting approach — broadcast A and the columns of B across a bigger stretch
+      of the chip so everything can happen at once — explodes the computation onto a much larger subgrid, and sending
+      A alone already costs <span class="m">Ω(n<sup>9/2</sup>)</span> energy (paper Fig. 5a). Distance punishes
+      replication.
+    </p>
+    <p>
+      <strong>Cannon’s algorithm</strong> (1969) instead stays on the n×n subgrid where the matrices already live.
+      First a one-time <em>skew</em>: row <em>i</em> of A shifts left by <em>i</em>; column <em>j</em> of B shifts up
+      by <em>j</em>. After the skew, processor <span class="m">(i,j)</span> holds a matching pair
+      <span class="m">A[i,k]</span>, <span class="m">B[k,j]</span> with <span class="m">k = i+j mod n</span>. Then n
+      rounds: multiply-accumulate locally, shift A one step left and B one step up (circularly). Every needed pair
+      meets exactly once — all with distance-1 hops (plus wrap-around messages that travel back across the row).
+    </p>
+    <p>
+      This is <strong>Θ(n³) energy and Θ(n) depth</strong>, and the energy is optimal: multiplying by a
+      row-reversal permutation matrix is a permutation of the rows, which already costs Ω(n³) on this layout
+      (Lemma 4.1). Watch the teal A-values slide left and the violet B-values slide up — wrap-around entries reappear
+      at the opposite edge (their messages still pay the full return distance) — while C accumulates in each cell.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-cannon">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 04</span>
+      <span class="sim-title">Cannon’s algorithm, 4×4</span>
+      <span class="sim-bounds">Θ(n³) energy · Θ(n) depth · Θ(n) wire-depth</span>
+    </div>
+    <div class="sim-controls" id="cannon-controls"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--teal)"></span>A-entry (shifts ←)</span>
+      <span><span class="sw" style="background:var(--violet)"></span>B-entry (shifts ↑)</span>
+      <span>c = running dot product (bottom of each cell)</span>
+    </div>
+    <div class="sim-body"><div class="scrollx" id="cannon-canvas"></div></div>
+    <div class="caption" id="cannon-caption"></div>
+    <div class="check-strip" id="cannon-check"></div>
+    <div class="meters" id="cannon-meters"></div>
+  </div>
+
+  <div class="prose">
+    <p>
+      Cannon is energy-optimal but its depth is linear. The paper’s <em>S3MM</em> schedule for Strassen’s algorithm
+      trades a √log n factor of energy for polynomially smaller depth — <span class="m">O(n³√log n)</span> energy with
+      <span class="m">O(n<sup>0.861</sup>)</span> depth — by unrolling Strassen’s recursion twice and running the
+      resulting 343 block-multiplications in chunks of 64 on a slightly enlarged subgrid. A BFS/DFS hybrid turns this into a
+      smooth energy–depth tradeoff. Whether sublinear depth is possible at exactly optimal energy is an open problem.
+    </p>
+  </div>
+</section>
+
+<!-- ================= §5 BEYOND ================= -->
+<section id="beyond">
+  <div class="eyebrow"><b>§5</b> · The bigger picture</div>
+  <h2>The permutation bottleneck, and what else is in the paper</h2>
+  <div class="prose">
+    <p>
+      A recurring villain organizes the whole story: <strong>permutation is expensive</strong>. Reversing the order of
+      n elements on a √n×√n grid forces a third of the elements to cross a third of the grid, so any permutation-heavy
+      algorithm pays <span class="m">Ω(n<sup>3/2</sup>)</span> energy (Lemma 3.1). This kills many classic designs
+      that casually shuffle data — including direct PRAM ports — and it makes the following results sharp:
+    </p>
+  </div>
+
+  <div class="tbl-wrap"><table class="bounds">
+    <thead><tr><th>Problem</th><th>Input shape</th><th>Energy</th><th>Depth</th><th>Wire-depth</th></tr></thead>
+    <tbody>
+      <tr><td class="p">Broadcast / Reduce</td><td class="f">√n × √n</td><td class="f">Θ(n)</td><td class="f">O(log n)</td><td class="f">O(√n)</td></tr>
+      <tr><td class="p">Parallel scan <span style="color:var(--ink-3)">(Z-order)</span></td><td class="f">√n × √n</td><td class="f">Θ(n)</td><td class="f">O(log n)</td><td class="f">O(√n)</td></tr>
+      <tr class="hl"><td class="p">Rank selection <span style="color:var(--ink-3)">(randomized)</span></td><td class="f">√n × √n</td><td class="f">Θ(n)</td><td class="f">O(log² n)</td><td class="f">O(√n)</td></tr>
+      <tr><td class="p">Sorting</td><td class="f">√n × √n</td><td class="f">Θ(n<sup>3/2</sup>)</td><td class="f">O(log³ n)</td><td class="f">O(√n)</td></tr>
+      <tr><td class="p">Matmul — Strassen (S3MM)</td><td class="f">n × n</td><td class="f">O(n³ √log n)</td><td class="f">O(n<sup>0.861</sup>)</td><td class="f">O(n √log n)</td></tr>
+      <tr><td class="p">Matmul — Cannon (cubic)</td><td class="f">n × n</td><td class="f">Θ(n³)</td><td class="f">Θ(n)</td><td class="f">O(n)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="prose">
+    <p>
+      <strong>Sorting in Θ(n<sup>3/2</sup>).</strong> Bitonic sort loses a log factor — not because it compares too
+      much, but because its 1-D recursion eventually degenerates into a single row and pays line-layout prices
+      (paper Fig. 3). The optimal algorithm is a <em>2-D Mergesort</em>: sort the four quadrants recursively, then
+      merge pairwise — the top pair, the bottom pair, then the two results. Each merge splits its two sorted arrays
+      at their global ranks n/4, n/2, 3n/4, routes the four pieces into the four quadrants, and recurses — always on
+      square, local subgrids (paper Fig. 4).
+    </p>
+    <p>
+      <strong>Selection beats sorting — by a polynomial factor.</strong> The highlighted row is the paper’s most
+      striking result: finding the median (or any rank-k element) costs only <strong>Θ(n)</strong> energy, despite the
+      Ω(n<sup>3/2</sup>) sorting floor. The trick is sampling: each round, elements survive independently with
+      probability ~N<sup>−1/2</sup>, the ~√N-sized sample is cheap to gather and sort, and two pivots chosen from it
+      discard all but ~N<sup>3/4</sup> of the candidates with high probability — so a <em>constant</em> number of
+      rounds suffices. Sampling sidesteps the permutation bottleneck because the whole input never has to move.
+    </p>
+    <p>
+      <strong>Bridging results.</strong> Any EREW PRAM algorithm (p processors, m memory cells, T steps) can be
+      simulated in <span class="m">O(p(√p + √m)·T)</span> energy by laying out the simulated shared memory as a
+      square subgrid — with sorting-based routing handling concurrent reads/writes at a log³ depth premium. An
+      <em>S-fat</em> variant (local memories of size S) scales all energy bounds down by √S, which transfers every
+      result to hierarchical many-cores: at every level of the hierarchy, at most <span class="m">E/(k√Sᵢ)</span>
+      messages need to travel distance k or more — exactly the decreasing-bandwidth-with-distance profile that
+      tree-like interconnects provide.
+    </p>
+    <p>
+      Open problems, in the authors’ order of difficulty: sorting at optimal energy with O(log² n) depth;
+      energy-optimal <em>rectangular</em> matmul with depth O(n); energy-optimal square matmul with depth o(n);
+      and energy-optimal rectangular matmul with depth o(n).
+    </p>
+  </div>
+
+  <footer>
+    <div>
+      Built as an interactive companion to the paper. Every energy and depth number in the simulators is computed
+      exactly for the instance shown (messages × Manhattan distance); the asymptotic bounds quoted are the paper’s.
+      Layout conventions follow the paper: p(row, col), origin at the top-left.
+    </div>
+    <div class="cite">L. Gianinazzi, T. Ben-Nun, M. Besta, S. Ashkboos, Y. Baumann, P. Luczynski, T. Hoefler.
+      “The spatial computer: A model for energy-efficient parallel computation.” arXiv:2205.04934, 2023.</div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   Shared helpers
+   ============================================================ */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function H(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  }
+  return e;
+}
+function S(tag, attrs = {}) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+const fmt = (x) => x.toLocaleString('en-US');
+
+/* Geometry of a rows×cols grid drawn in SVG */
+function gridSpec(rows, cols, cell, gap, pad) {
+  const s = { rows, cols, cell, gap, pad };
+  s.W = pad * 2 + cols * cell + (cols - 1) * gap;
+  s.H = pad * 2 + rows * cell + (rows - 1) * gap;
+  s.x = c => pad + c * (cell + gap);
+  s.y = r => pad + r * (cell + gap);
+  s.cx = c => s.x(c) + cell / 2;
+  s.cy = r => s.y(r) + cell / 2;
+  return s;
+}
+/* Arrowheads are drawn as explicit triangles (never SVG <marker> — marker url(#…)
+   references break when the embedding page carries a <base> element). */
+function arrowHeadD(x, y, dx, dy, size) {
+  const a = Math.atan2(dy, dx), w = 0.45;
+  return `M ${x} ${y} L ${x - size * Math.cos(a - w)} ${y - size * Math.sin(a - w)} L ${x - size * Math.cos(a + w)} ${y - size * Math.sin(a + w)} Z`;
+}
+/* Straight (optionally gently curved) arrow between two points, head included. */
+function lineArrow(x1, y1, x2, y2, opts = {}) {
+  const { curve = 0, color = 'var(--copper)', width = 2, opacity = 1,
+    shortenStart = 0, shortenEnd = 0, head = 8 } = opts;
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  x1 += ux * shortenStart; y1 += uy * shortenStart;
+  x2 -= ux * shortenEnd; y2 -= uy * shortenEnd;
+  const grp = S('g', { opacity });
+  let d, edx = ux, edy = uy;
+  if (curve) {
+    const bulge = Math.min(len * curve, 46);
+    const qx = (x1 + x2) / 2 - uy * bulge, qy = (y1 + y2) / 2 + ux * bulge;
+    d = `M ${x1} ${y1} Q ${qx} ${qy} ${x2} ${y2}`;
+    edx = x2 - qx; edy = y2 - qy;
+  } else {
+    d = `M ${x1} ${y1} L ${x2} ${y2}`;
+  }
+  grp.append(S('path', { d, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }));
+  grp.append(S('path', { d: arrowHeadD(x2, y2, edx, edy, head), fill: color }));
+  return grp;
+}
+/* Cell-to-cell arrow on a gridSpec: straight point-to-point (diagonals allowed). */
+function cellArrow(g, from, to, opts = {}) {
+  return lineArrow(g.cx(from[1]), g.cy(from[0]), g.cx(to[1]), g.cy(to[0]),
+    Object.assign({ shortenStart: g.cell * 0.2, shortenEnd: g.cell * 0.3 }, opts));
+}
+function textEl(x, y, str, cls, attrs = {}) {
+  const t = S('text', Object.assign({ x, y, 'text-anchor': 'middle' }, attrs));
+  t.textContent = str;
+  if (cls) t.setAttribute('class', cls);
+  return t;
+}
+
+/* Z-order helpers: z-index of (r,c); cell of z. Quadrant order TL,TR,BL,BR. */
+function zOf(r, c) {
+  let z = 0;
+  for (let k = 0; k < 8; k++) z |= (((c >> k) & 1) << (2 * k)) | (((r >> k) & 1) << (2 * k + 1));
+  return z;
+}
+function cellOfZ(z) {
+  let r = 0, c = 0;
+  for (let k = 0; k < 8; k++) { c |= ((z >> (2 * k)) & 1) << k; r |= ((z >> (2 * k + 1)) & 1) << k; }
+  return [r, c];
+}
+
+/* ============================================================
+   Stepper: shared frame player (◀ ▶, ticks, caption, meters)
+   ============================================================ */
+function makeStepper(cfg) {
+  // cfg: {controlsEl, captionEl, metersEl, meters:[{key,label,cls,sub}], build():frames, render(frame), extraControls: []}
+  let frames = [], idx = 0;
+  const prevB = H('button', { class: 'btn arrow', 'aria-label': 'Previous step' }, '◀');
+  const nextB = H('button', { class: 'btn arrow', 'aria-label': 'Next step' }, '▶');
+  const label = H('span', { class: 'step-label' });
+  const ticks = H('div', { class: 'ticks', role: 'group', 'aria-label': 'Steps' });
+  prevB.addEventListener('click', () => go(idx - 1));
+  nextB.addEventListener('click', () => go(idx + 1));
+
+  cfg.controlsEl.append(prevB, nextB, label, ticks);
+  if (cfg.extraControls) { cfg.controlsEl.append(H('span', { class: 'spacer' }), ...cfg.extraControls); }
+
+  const meterEls = {};
+  for (const m of (cfg.meters || [])) {
+    const val = H('div', { class: 'val' }, '0');
+    const box = H('div', { class: 'meter ' + (m.cls || '') },
+      H('div', { class: 'lbl' }, m.label), val, m.sub ? H('div', { class: 'sub' }, m.sub) : null);
+    meterEls[m.key] = val;
+    cfg.metersEl.append(box);
+  }
+
+  function go(i) {
+    idx = Math.max(0, Math.min(frames.length - 1, i));
+    update();
+  }
+  function update() {
+    const f = frames[idx];
+    cfg.render(f, idx);
+    cfg.captionEl.innerHTML = f.caption;
+    for (const m of (cfg.meters || [])) meterEls[m.key].textContent = fmt(f[m.key] ?? 0);
+    label.textContent = `step ${idx + 1} / ${frames.length}`;
+    prevB.disabled = idx === 0;
+    nextB.disabled = idx === frames.length - 1;
+    [...ticks.children].forEach((t, k) => {
+      t.className = 'tick' + (k < idx ? ' done' : k === idx ? ' cur' : '');
+    });
+  }
+  function rebuild(keepIndex) {
+    frames = cfg.build();
+    ticks.replaceChildren(...frames.map((_, k) =>
+      H('button', { class: 'tick', 'aria-label': 'Go to step ' + (k + 1), onclick: () => go(k) })));
+    idx = keepIndex ? Math.min(idx, frames.length - 1) : 0;
+    update();
+  }
+  rebuild(false);
+  return { rebuild, go, get frames() { return frames; } };
+}
+
+/* ============================================================
+   Hero strip: decorative mini-floorplan
+   ============================================================ */
+(function heroStrip() {
+  const mountEl = document.getElementById('hero-strip');
+  const g = gridSpec(3, 16, 22, 7, 4);
+  const svg = S('svg', { viewBox: `0 0 ${g.W} ${g.H}`, width: g.W, height: g.H, 'aria-hidden': 'true' });
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 16; c++) {
+    svg.append(S('rect', { x: g.x(c), y: g.y(r), width: g.cell, height: g.cell, rx: 4, fill: 'var(--panel)', stroke: 'var(--line)' }));
+  }
+  const routes = [[[2, 1], [0, 5]], [[0, 8], [2, 12]], [[1, 14], [1, 10]]];
+  for (const [a, b] of routes) {
+    svg.append(cellArrow(g, a, b, { curve: 0.1, width: 1.8, opacity: 0.75, head: 6, shortenStart: 4, shortenEnd: 7 }));
+    svg.append(S('circle', { cx: g.cx(a[1]), cy: g.cy(a[0]), r: 2.6, fill: 'var(--copper)' }));
+  }
+  mountEl.append(svg);
+})();
+
+/* ============================================================
+   SIM 01 — Message playground
+   ============================================================ */
+(function simPlayground() {
+  const ROWS = 8, COLS = 8;
+  const g = gridSpec(ROWS, COLS, 40, 6, 26);
+  const canvas = document.getElementById('play-canvas');
+  const captionEl = document.getElementById('play-caption');
+  const metersEl = document.getElementById('play-meters');
+  const controlsEl = document.getElementById('play-controls');
+
+  let messages = [];               // {from:[r,c], to:[r,c], cost, depth, wdist, parent}
+  let pending = null;              // selected source cell
+
+  const svg = S('svg', { viewBox: `0 0 ${g.W} ${g.H}`, width: g.W, height: g.H, role: 'group',
+    'aria-label': 'Interactive 8 by 8 grid of processors' });
+  // coordinate rulers
+  for (let c = 0; c < COLS; c++) svg.append(textEl(g.cx(c), 15, String(c), null, { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9.5 }));
+  for (let r = 0; r < ROWS; r++) svg.append(textEl(12, g.cy(r) + 3.5, String(r), null, { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9.5 }));
+  const cellLayer = S('g'); const msgLayer = S('g'); const topLayer = S('g');
+  svg.append(cellLayer, msgLayer, topLayer);
+  const rects = [];
+  for (let r = 0; r < ROWS; r++) {
+    rects.push([]);
+    for (let c = 0; c < COLS; c++) {
+      const rect = S('rect', { x: g.x(c), y: g.y(r), width: g.cell, height: g.cell, rx: 6,
+        fill: 'var(--panel)', stroke: 'var(--line)', 'stroke-width': 1, cursor: 'pointer',
+        tabindex: 0, role: 'button', 'aria-label': `processor p(${r},${c})` });
+      rect.addEventListener('click', () => onCell(r, c));
+      rect.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onCell(r, c); }
+      });
+      cellLayer.append(rect);
+      rects[r].push(rect);
+    }
+  }
+  canvas.append(svg);
+
+  // controls
+  const clearB = H('button', { class: 'btn', onclick: reset }, 'Clear');
+  controlsEl.append(
+    H('span', { class: 'hint' }, 'Click source, then destination. Start where an arrow landed to chain onto it.'),
+    H('span', { class: 'spacer' }), clearB);
+
+  // meters
+  const meterEls = {};
+  for (const m of [
+    { key: 'E', label: 'Energy', cls: 'energy', sub: 'Σ distances' },
+    { key: 'D', label: 'Depth', cls: '', sub: 'longest chain' },
+    { key: 'W', label: 'Wire-depth', cls: '', sub: 'max chain distance' }]) {
+    const val = H('div', { class: 'val' }, '0');
+    metersEl.append(H('div', { class: 'meter ' + m.cls }, H('div', { class: 'lbl' }, m.label), val, H('div', { class: 'sub' }, m.sub)));
+    meterEls[m.key] = val;
+  }
+
+  function defaultCaption() {
+    return 'Click a <b>source</b> processor, then a <b>destination</b> to send a message. Start a new message where a previous one <em>landed</em> and it becomes part of a <b>chain</b>: it depends on that message, so it can only be sent one time-step later. Depth counts the links of the longest chain; wire-depth adds up their distances.';
+  }
+  function reset() {
+    messages = []; pending = null;
+    render();
+    captionEl.innerHTML = defaultCaption();
+  }
+  // the message a send from `cell` would depend on: the latest one that landed there
+  function parentOf(cell) {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].to[0] === cell[0] && messages[i].to[1] === cell[1]) return i;
+    }
+    return -1;
+  }
+  function onCell(r, c) {
+    if (!pending) {
+      pending = [r, c]; render();
+      captionEl.innerHTML = parentOf(pending) >= 0
+        ? `Source <b>p(${r},${c})</b> selected — a message already landed here, so the next message will <b>chain</b> onto it. Click a destination.`
+        : `Source <b>p(${r},${c})</b> selected — click a destination.`;
+      return;
+    }
+    if (pending[0] === r && pending[1] === c) { pending = null; render(); captionEl.innerHTML = defaultCaption(); return; }
+    const from = pending, to = [r, c];
+    const cost = dist(from, to);
+    const pi = parentOf(from);
+    const depth = pi >= 0 ? messages[pi].depth + 1 : 1;
+    const wdist = pi >= 0 ? messages[pi].wdist + cost : cost;
+    messages.push({ from, to, cost, depth, wdist, parent: pi });
+    pending = null; render();
+    captionEl.innerHTML = pi >= 0
+      ? `<b>p(${from[0]},${from[1]}) → p(${to[0]},${to[1]})</b>: cost <b>${cost}</b>. It departs where an earlier message landed, so it <b>depends</b> on it — this chain is now <b>${depth}</b> messages deep, total distance <b>${wdist}</b>. Independent messages fly in parallel; a chain must run one hop per time-step.`
+      : `<b>p(${from[0]},${from[1]}) → p(${to[0]},${to[1]})</b>: cost |${to[0]}−${from[0]}| + |${to[1]}−${from[1]}| = <b>${cost}</b> energy. Nothing has landed at p(${from[0]},${from[1]}), so this message is <b>independent</b> — depth 1.`;
+    updateMeters();
+  }
+  function updateMeters() {
+    const E = messages.reduce((s, m) => s + m.cost, 0);
+    const D = messages.length ? Math.max(...messages.map(m => m.depth)) : 0;
+    const W = messages.length ? Math.max(...messages.map(m => m.wdist)) : 0;
+    meterEls.E.textContent = fmt(E);
+    meterEls.D.textContent = fmt(D);
+    meterEls.W.textContent = fmt(W);
+  }
+  function render() {
+    msgLayer.replaceChildren();
+    topLayer.replaceChildren();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      rects[r][c].setAttribute('fill', 'var(--panel)');
+      rects[r][c].setAttribute('stroke', 'var(--line)');
+      rects[r][c].setAttribute('stroke-width', 1);
+    }
+    // highlight the critical path: the chain with the largest total distance
+    const chainSet = new Set();
+    if (messages.length) {
+      let mi = 0;
+      messages.forEach((m, i) => { if (m.wdist >= messages[mi].wdist) mi = i; });
+      for (let i = mi; i >= 0; i = messages[i].parent) chainSet.add(i);
+    }
+    messages.forEach((m, i) => {
+      const last = i === messages.length - 1;
+      const onChain = chainSet.has(i) && chainSet.size > 1;
+      msgLayer.append(cellArrow(g, m.from, m.to, {
+        width: last ? 2.4 : onChain ? 2 : 1.6,
+        opacity: last ? 1 : onChain ? 0.7 : 0.4,
+        head: last ? 9 : 7 }));
+      if (last) {
+        const mx = (g.cx(m.from[1]) + g.cx(m.to[1])) / 2, my = (g.cy(m.from[0]) + g.cy(m.to[0])) / 2;
+        topLayer.append(textEl(mx, my - 6, String(m.cost), null,
+          { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 11.5, 'font-weight': 700,
+            'paint-order': 'stroke', stroke: 'var(--halo)', 'stroke-width': 3 }));
+      }
+      for (const cell of [m.from, m.to]) {
+        rects[cell[0]][cell[1]].setAttribute('fill', 'var(--copper-soft)');
+      }
+    });
+    if (pending) {
+      rects[pending[0]][pending[1]].setAttribute('stroke', 'var(--copper)');
+      rects[pending[0]][pending[1]].setAttribute('stroke-width', 2.2);
+      rects[pending[0]][pending[1]].setAttribute('fill', 'var(--copper-soft)');
+    }
+    updateMeters();
+  }
+  reset();
+})();
+
+/* ============================================================
+   SIM 02 — Broadcast (8×8 recursive quadrants vs 64×1 binary tree)
+   ============================================================ */
+function buildBroadcast2D(side) {           // side = 8
+  const frames = [];
+  let energy = 0, depth = 0;
+  const lit = new Set(['0,0']);
+  const oldArrows = [];
+  frames.push({ caption: `Only <b>p(0,0)</b> (the root) knows the value. ${side * side} processors, ${side}×${side} layout. Press ▶ to run the first round.`,
+    energy: 0, depth: 0, lit: new Set(lit), arrowsNew: [], arrowsOld: [] });
+  let m = side;
+  while (m > 1) {
+    const arrows = [];
+    let roundE = 0;
+    const holders = [...lit].map(s => s.split(',').map(Number));
+    for (const [R, C] of holders) {
+      // this holder is the root of an m×m subgrid at origin (R,C): send to 3 quadrant corners
+      const h = m / 2;
+      for (const [dr, dc] of [[0, h], [h, 0], [h, h]]) {
+        const to = [R + dr, C + dc];
+        const cost = dr + dc;
+        arrows.push({ from: [R, C], to, cost });
+        roundE += cost;
+        lit.add(to.join(','));
+      }
+    }
+    energy += roundE; depth += 1;
+    frames.push({
+      caption: `<b>Round ${depth}:</b> each of the ${holders.length} holder${holders.length > 1 ? 's' : ''} sends the value to the top-left corners of the other three quadrants of its ${m}×${m} subgrid (costs ${m / 2} + ${m / 2} + ${m}). Round energy: ${holders.length} × ${2 * m} = <b>${roundE}</b>. ${lit.size} / ${side * side} processors reached.`,
+      energy, depth, lit: new Set(lit), arrowsNew: arrows, arrowsOld: [...oldArrows] });
+    oldArrows.push(...arrows);
+    m = m / 2;
+  }
+  frames.push({ caption: `<b>Done.</b> All ${side * side} processors reached in ${depth} rounds. Round energies 16 → 32 → 64 form a geometric series dominated by the <em>last, short-range</em> level — total <b>${energy}</b> ≈ Θ(n). The same tree run backwards computes a reduce.`,
+    energy, depth, lit: new Set(lit), arrowsNew: [], arrowsOld: [...oldArrows] });
+  return frames;
+}
+function buildBroadcast1D(n) {              // n = 64 processors in a line
+  const frames = [];
+  let energy = 0, depth = 0;
+  const lit = new Set([0]);
+  const oldArrows = [];
+  frames.push({ caption: `The same 64 processors arranged in a <b>64×1 line</b>. Processor 0 is the root. Press ▶.`,
+    energy: 0, depth: 0, lit: new Set(lit), arrowsNew: [], arrowsOld: [] });
+  let span = n;
+  while (span > 1) {
+    const arrows = [];
+    let roundE = 0;
+    for (const s of [...lit]) {
+      const to = s + span / 2;
+      if (to < n && !lit.has(to)) {
+        arrows.push({ from: s, to, cost: span / 2 });
+        roundE += span / 2;
+        lit.add(to);
+      }
+    }
+    energy += roundE; depth += 1;
+    frames.push({
+      caption: `<b>Round ${depth}:</b> every holder forwards the value half-way across its remaining segment — ${arrows.length} message${arrows.length > 1 ? 's' : ''} of distance ${span / 2}. Round energy: <b>${roundE}</b>. Notice each round costs the same ≈ n/2: halving the spans doubles their count. ${lit.size} / ${n} reached.`,
+      energy, depth, lit: new Set(lit), arrowsNew: arrows, arrowsOld: [...oldArrows] });
+    oldArrows.push(...arrows);
+    span = span / 2;
+  }
+  frames.push({ caption: `<b>Done.</b> ${depth} rounds × 32 energy each = <b>${energy}</b> total — that constant per-level cost is exactly the Θ(n log n) of the 1-D layout. The 2-D layout finished the same job for 112. Shape is destiny.`,
+    energy, depth, lit: new Set(lit), arrowsNew: [], arrowsOld: [...oldArrows] });
+  return frames;
+}
+
+(function simBroadcast() {
+  const canvas = document.getElementById('bcast-canvas');
+  let layout = '2d';
+  const g2 = gridSpec(8, 8, 40, 6, 10);
+
+  // --- 2D svg: dots on a grid, styled after the paper's Fig. 1
+  const svg2 = S('svg', { viewBox: `0 0 ${g2.W} ${g2.H}`, width: g2.W, height: g2.H });
+  const boxL2 = S('g'), dotL2 = S('g'), oldL2 = S('g'), newL2 = S('g');
+  svg2.append(boxL2, dotL2, oldL2, newL2);
+  const dots2 = [];
+  for (let r = 0; r < 8; r++) { dots2.push([]);
+    for (let c = 0; c < 8; c++) {
+      const dot = S('circle', { cx: g2.cx(c), cy: g2.cy(r), r: (r === 0 && c === 0) ? 10 : 8,
+        fill: 'var(--panel)', stroke: 'var(--ink-3)', 'stroke-width': 1.2 });
+      dotL2.append(dot); dots2[r].push(dot);
+    } }
+
+  // --- 1D svg: a row of 64 dots with tree arcs above (Fig. 1's 8×1 broadcast, rotated)
+  const N1 = 64, cw = 11, cg = 2, pad1 = 8, arcH = 96;
+  const W1 = pad1 * 2 + N1 * cw + (N1 - 1) * cg, H1 = arcH + 22 + pad1;
+  const svg1 = S('svg', { viewBox: `0 0 ${W1} ${H1}`, width: W1, height: H1, class: 'wide' });
+  const dotL1 = S('g'), oldL1 = S('g'), newL1 = S('g');
+  svg1.append(dotL1, oldL1, newL1);
+  const dots1 = [];
+  const cx1 = i => pad1 + i * (cw + cg) + cw / 2;
+  for (let i = 0; i < N1; i++) {
+    const dot = S('circle', { cx: cx1(i), cy: arcH + 9, r: i === 0 ? 5.5 : 4.5,
+      fill: 'var(--panel)', stroke: 'var(--ink-3)', 'stroke-width': 1 });
+    dotL1.append(dot); dots1.push(dot);
+  }
+  function arcArrow(from, to, width, opacity, head) {
+    const ax = cx1(from), bx = cx1(to), y0 = arcH + 2;
+    const h = Math.min(14 + Math.abs(to - from) * 1.35, arcH - 8);
+    const qx = (ax + bx) / 2, qy = y0 - h;
+    const grp = S('g', { opacity });
+    grp.append(S('path', { d: `M ${ax} ${y0} Q ${qx} ${qy} ${bx} ${y0}`, fill: 'none',
+      stroke: 'var(--copper)', 'stroke-width': width, 'stroke-linecap': 'round' }));
+    grp.append(S('path', { d: arrowHeadD(bx, y0, bx - qx, y0 - qy, head), fill: 'var(--copper)' }));
+    return grp;
+  }
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('bcast-controls'),
+    captionEl: document.getElementById('bcast-caption'),
+    metersEl: document.getElementById('bcast-meters'),
+    meters: [
+      { key: 'energy', label: 'Energy', cls: 'energy', sub: 'cumulative' },
+      { key: 'depth', label: 'Depth', cls: '', sub: 'rounds' }],
+    build: () => layout === '2d' ? buildBroadcast2D(8) : buildBroadcast1D(64),
+    render: (f) => {
+      if (layout === '2d') {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const on = f.lit.has(r + ',' + c);
+          dots2[r][c].setAttribute('fill', on ? 'var(--copper)' : 'var(--panel)');
+          dots2[r][c].setAttribute('stroke', on ? 'var(--copper-ink)' : 'var(--ink-3)');
+        }
+        // dotted boxes outline the subgrids being seeded this round (as in Fig. 1)
+        boxL2.replaceChildren();
+        const bs = 8 >> f.depth;
+        if (f.arrowsNew.length && bs >= 2) {
+          for (let R = 0; R < 8; R += bs) for (let C = 0; C < 8; C += bs) {
+            boxL2.append(S('rect', { x: g2.x(C) - 4, y: g2.y(R) - 4,
+              width: bs * g2.cell + (bs - 1) * g2.gap + 8, height: bs * g2.cell + (bs - 1) * g2.gap + 8,
+              rx: 10, fill: 'none', stroke: 'var(--ink-3)', 'stroke-width': 1, 'stroke-dasharray': '2 5' }));
+          }
+        }
+        // straight/diagonal arrows dot-to-dot, gently curved so radiating messages never overlap
+        oldL2.replaceChildren(...f.arrowsOld.map(a =>
+          cellArrow(g2, a.from, a.to, { curve: 0.12, width: 1.4, opacity: 0.25, head: 6, shortenStart: 11, shortenEnd: 14 })));
+        newL2.replaceChildren(...f.arrowsNew.map(a =>
+          cellArrow(g2, a.from, a.to, { curve: 0.12, width: 2.3, head: 9, shortenStart: 12, shortenEnd: 15 })));
+      } else {
+        dots1.forEach((dot, i) => {
+          const on = f.lit.has(i);
+          dot.setAttribute('fill', on ? 'var(--copper)' : 'var(--panel)');
+          dot.setAttribute('stroke', on ? 'var(--copper-ink)' : 'var(--ink-3)');
+        });
+        oldL1.replaceChildren(...f.arrowsOld.map(a => arcArrow(a.from, a.to, 1.2, 0.25, 5)));
+        newL1.replaceChildren(...f.arrowsNew.map(a => arcArrow(a.from, a.to, 1.9, 1, 7)));
+      }
+    },
+    extraControls: (() => {
+      const seg = H('div', { class: 'seg', role: 'group', 'aria-label': 'Layout' });
+      const b2 = H('button', { class: 'on' }, '8×8 square');
+      const b1 = H('button', {}, '64×1 line');
+      b2.addEventListener('click', () => setLayout('2d'));
+      b1.addEventListener('click', () => setLayout('1d'));
+      seg.append(b2, b1);
+      seg._b = { b1, b2 };
+      return [seg];
+    })(),
+  });
+
+  function setLayout(l) {
+    layout = l;
+    const seg = document.querySelector('#bcast-controls .seg');
+    seg._b.b2.classList.toggle('on', l === '2d');
+    seg._b.b1.classList.toggle('on', l === '1d');
+    canvas.replaceChildren(l === '2d' ? svg2 : svg1);
+    stepper.rebuild(false);
+  }
+  canvas.append(svg2);
+})();
+
+/* ============================================================
+   SIM 03 — Parallel scan in Z-order
+   ============================================================ */
+function buildScanFrames(side, values) {
+  // values: flat array in Z-order, length side*side
+  const n = side * side;
+  const L = Math.log2(side);            // height of the 4-ary tree
+  const vAt = (r, c) => values[zOf(r, c)];
+
+  // subgrid sum
+  function sgSum(R, C, m) {
+    let s = 0;
+    for (let r = R; r < R + m; r++) for (let c = C; c < C + m; c++) s += vAt(r, c);
+    return s;
+  }
+  // summation-tree node of the m×m subgrid at (R,C): Z-offset log2(m) inside it
+  function nodeOf(R, C, m) {
+    const [dr, dc] = cellOfZ(Math.log2(m));
+    return [R + dr, C + dc];
+  }
+  function quadrants(R, C, m) {          // Z-order: TL, TR, BL, BR
+    const h = m / 2;
+    return [[R, C], [R, C + h], [R + h, C], [R + h, C + h]];
+  }
+
+  const frames = [];
+  let energy = 0, depth = 0;
+  const base = { side, values: values.slice() };
+
+  frames.push(Object.assign({}, base, {
+    caption: `<b>${n} values stored along the Z-order curve</b> (small index in each cell’s corner). Consecutive indices stay spatially close: any aligned block of 4<sup>k</sup> indices fits in a 2<sup>k</sup>×2<sup>k</sup> subgrid. We compute all inclusive prefix sums Σ<sub>j≤i</sub> A<sub>j</sub>. Press ▶ to start the up-sweep.`,
+    energy: 0, depth: 0, arrows: [], sums: [], offsets: [], results: null, showCurve: true }));
+
+  // ---- up-sweep
+  const sumBadges = [];
+  for (let l = 1; l <= L; l++) {
+    const m = 1 << l;
+    const arrows = [];
+    let roundE = 0;
+    const newBadges = [];
+    for (let R = 0; R < side; R += m) for (let C = 0; C < side; C += m) {
+      const root = nodeOf(R, C, m);
+      for (const [qR, qC] of quadrants(R, C, m)) {
+        const child = nodeOf(qR, qC, m / 2);
+        const s = sgSum(qR, qC, m / 2);
+        if (child[0] === root[0] && child[1] === root[1]) continue; // root contributes its own
+        arrows.push({ from: child, to: root, label: '+' + s });
+        roundE += dist(child, root);
+      }
+      newBadges.push({ cell: root, text: 'Σ' + sgSum(R, C, m), kind: 'sum' });
+    }
+    energy += roundE; depth += 1;
+    sumBadges.length = 0; sumBadges.push(...newBadges);
+    const cnt = (side / m) * (side / m);
+    frames.push(Object.assign({}, base, {
+      caption: `<b>Up-sweep, level ${l}:</b> each ${m}×${m} subgrid collects its quadrant sums at its summation node — the cell at Z-index ${l} of the subgrid (paper Fig. 2a). ${cnt} subgrid${cnt > 1 ? 's' : ''} in parallel, round energy <b>${roundE}</b>.` + (l === L ? ` The grid total <b>${sgSum(0, 0, side)}</b> now sits at p(${nodeOf(0, 0, side).join(',')}).` : ''),
+      energy, depth, arrows, sums: newBadges.slice(), offsets: [], results: null, showCurve: false }));
+  }
+
+  // ---- down-sweep
+  const offsetOf = {};                    // key R,C,m -> x
+  const leafOffset = {};                  // key r,c -> x delivered to that leaf
+  offsetOf[`0,0,${side}`] = 0;
+  for (let l = L; l >= 1; l--) {
+    const m = 1 << l;
+    const arrows = [];
+    let roundE = 0;
+    const newBadges = [];
+    for (let R = 0; R < side; R += m) for (let C = 0; C < side; C += m) {
+      const root = nodeOf(R, C, m);
+      const x = offsetOf[`${R},${C},${m}`];
+      let acc = x;
+      for (const [qR, qC] of quadrants(R, C, m)) {
+        const child = nodeOf(qR, qC, m / 2);
+        offsetOf[`${qR},${qC},${m / 2}`] = acc;
+        if (m / 2 === 1) leafOffset[`${qR},${qC}`] = acc;
+        if (!(child[0] === root[0] && child[1] === root[1])) {
+          arrows.push({ from: root, to: child, label: String(acc) });
+          roundE += dist(root, child);
+        }
+        newBadges.push({ cell: child, text: 'x=' + acc, kind: 'off' });
+        acc += sgSum(qR, qC, m / 2);
+      }
+    }
+    energy += roundE; depth += 1;
+    const isLeaf = (l === 1);
+    frames.push(Object.assign({}, base, {
+      caption: isLeaf
+        ? `<b>Down-sweep, leaf level:</b> each 2×2 node forwards running offsets to its cells — the same wires as up-sweep level 1, in reverse. Round energy <b>${roundE}</b>. Every processor now knows the sum x of all values before it.`
+        : `<b>Down-sweep, level ${L - l + 1}:</b> each ${m}×${m} root holds the sum <i>x</i> of everything before its subgrid (root starts with x=0) and sends x, x+s₀, x+s₀+s₁, x+s₀+s₁+s₂ to its quadrants’ nodes. Round energy <b>${roundE}</b> — the up-sweep’s wires, reversed.`,
+      energy, depth, arrows, sums: [], offsets: newBadges.slice(), results: null, showCurve: false }));
+  }
+
+  // ---- final: each leaf adds its own value to the offset the down-sweep delivered
+  const results = [];
+  for (let z = 0; z < n; z++) {
+    const [r, c] = cellOfZ(z);
+    results.push(leafOffset[`${r},${c}`] + values[z]);
+  }
+  // verify the algorithm's output against an independent sequential scan
+  let ok = true; let run = 0;
+  for (let z = 0; z < n; z++) { run += values[z]; if (run !== results[z]) ok = false; }
+  frames.push(Object.assign({}, base, {
+    caption: `<b>Done — each cell adds its own value to its offset.</b> Green numbers are the inclusive prefix sums, in Z-order. ${ok ? '<span class="ok">✓ the algorithm’s outputs match a sequential scan.</span>' : '<span class="bad">✗ mismatch against a sequential scan — this should never happen.</span>'} Total energy <b>${energy}</b> ≈ ${(energy / n).toFixed(1)}·n, in ${depth} rounds (2·log₄ n up + down). Segmented scans get the same bounds.`,
+    energy, depth, arrows: [], sums: [], offsets: [], results, showCurve: false, ok }));
+  return frames;
+}
+
+(function simScan() {
+  const canvas = document.getElementById('scan-canvas');
+  let side = 4;
+  let values = rollValues(16);
+  function rollValues(n) { return Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9)); }
+
+  let svg, layers = {}, spec;
+  function buildSvg() {
+    const cellPx = side === 4 ? 78 : 46;
+    spec = gridSpec(side, side, cellPx, 8, 12);
+    svg = S('svg', { viewBox: `0 0 ${spec.W} ${spec.H}`, width: spec.W, height: spec.H,
+      class: side === 8 ? 'wide' : '' });
+    layers = { quad: S('g'), cells: S('g'), curve: S('g'), arrows: S('g'), badges: S('g'), text: S('g') };
+    svg.append(layers.quad, layers.cells, layers.curve, layers.arrows, layers.badges, layers.text);
+    // quadrant tinting: top-level quadrants get sequential teal tints in Z order
+    const h = side / 2;
+    const tints = ['0.045', '0.09', '0.135', '0.18'];
+    [[0, 0], [0, h], [h, 0], [h, h]].forEach(([R, C], i) => {
+      layers.quad.append(S('rect', {
+        x: spec.x(C) - 3, y: spec.y(R) - 3,
+        width: h * spec.cell + (h - 1) * spec.gap + 6, height: h * spec.cell + (h - 1) * spec.gap + 6,
+        rx: 8, fill: 'var(--teal)', opacity: tints[i] }));
+    });
+    for (let r = 0; r < side; r++) for (let c = 0; c < side; c++) {
+      layers.cells.append(S('rect', { x: spec.x(c), y: spec.y(r), width: spec.cell, height: spec.cell, rx: 7, fill: 'var(--panel)', stroke: 'var(--line)' }));
+    }
+    canvas.replaceChildren(svg);
+  }
+  buildSvg();
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('scan-controls'),
+    captionEl: document.getElementById('scan-caption'),
+    metersEl: document.getElementById('scan-meters'),
+    meters: [
+      { key: 'energy', label: 'Energy', cls: 'energy', sub: 'cumulative' },
+      { key: 'depth', label: 'Depth', cls: '', sub: 'rounds' }],
+    build: () => buildScanFrames(side, values),
+    render: (f) => {
+      const g = spec;
+      const fs = side === 4 ? { z: 10, v: 17, badge: 11, res: 16, small: 10 } : { z: 8, v: 12.5, badge: 9.5, res: 12, small: 8 };
+      layers.text.replaceChildren();
+      layers.badges.replaceChildren();
+      layers.arrows.replaceChildren();
+      layers.curve.replaceChildren();
+      // z-curve overlay on intro frame
+      if (f.showCurve) {
+        let d = '';
+        for (let z = 0; z < side * side; z++) {
+          const [r, c] = cellOfZ(z);
+          d += (z === 0 ? 'M' : 'L') + ` ${g.cx(c)} ${g.cy(r)} `;
+        }
+        layers.curve.append(S('path', { d, fill: 'none', stroke: 'var(--copper)', 'stroke-width': 2, opacity: 0.35 }));
+      }
+      // cell text: z index + value (or result)
+      for (let z = 0; z < side * side; z++) {
+        const [r, c] = cellOfZ(z);
+        layers.text.append(textEl(g.x(c) + fs.z * 1.1, g.y(r) + fs.z * 1.4, String(z), null,
+          { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': fs.z, 'text-anchor': 'start' }));
+        if (f.results) {
+          layers.text.append(textEl(g.cx(c), g.cy(r) + fs.res * 0.4, String(f.results[z]), null,
+            { fill: 'var(--good)', 'font-family': 'var(--mono)', 'font-size': fs.res, 'font-weight': 700 }));
+          layers.text.append(textEl(g.x(c) + g.cell - 4, g.y(r) + fs.z * 1.4, String(f.values[z]), null,
+            { fill: 'var(--teal-text)', 'font-family': 'var(--mono)', 'font-size': fs.small, 'text-anchor': 'end' }));
+        } else {
+          layers.text.append(textEl(g.cx(c), g.cy(r) + fs.v * 0.38, String(f.values[z]), null,
+            { fill: 'var(--ink)', 'font-family': 'var(--mono)', 'font-size': fs.v, 'font-weight': 600 }));
+        }
+      }
+      // badges
+      const badge = (cell, txt, color) => {
+        const bw = txt.length * fs.badge * 0.62 + 8, bh = fs.badge + 7;
+        const bx = g.x(cell[1]) + g.cell - bw + 3, by = g.y(cell[0]) + g.cell - bh + 3;
+        const grp = S('g');
+        grp.append(S('rect', { x: bx, y: by, width: bw, height: bh, rx: bh / 2, fill: color, opacity: 0.94 }));
+        grp.append(textEl(bx + bw / 2, by + bh - fs.badge * 0.42 - 1.5, txt, null,
+          { fill: 'var(--badge-text)', 'font-family': 'var(--mono)', 'font-size': fs.badge, 'font-weight': 700 }));
+        layers.badges.append(grp);
+      };
+      for (const b of f.sums) badge(b.cell, b.text, 'var(--badge-teal)');
+      for (const b of f.offsets) badge(b.cell, b.text, 'var(--badge-violet)');
+      // arrows: straight dot-to-dot (diagonals allowed), as in the paper's Fig. 2
+      for (const a of f.arrows) {
+        layers.arrows.append(cellArrow(spec, a.from, a.to, { width: 2, opacity: 0.85, head: 8 }));
+      }
+      for (const a of f.arrows) {
+        if (!a.label) continue;
+        const mx = (g.cx(a.from[1]) + g.cx(a.to[1])) / 2, my = (g.cy(a.from[0]) + g.cy(a.to[0])) / 2;
+        layers.arrows.append(textEl(mx, my - 4, a.label, null,
+          { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': fs.badge + 0.5, 'font-weight': 700,
+            'paint-order': 'stroke', stroke: 'var(--halo)', 'stroke-width': 3 }));
+      }
+    },
+    extraControls: (() => {
+      const seg = H('div', { class: 'seg', role: 'group', 'aria-label': 'Grid size' });
+      const b4 = H('button', { class: 'on' }, '4×4');
+      const b8 = H('button', {}, '8×8');
+      const reroll = H('button', { class: 'btn' }, '⟳ new values');
+      seg.append(b4, b8);
+      b4.addEventListener('click', () => setSide(4, b4, b8));
+      b8.addEventListener('click', () => setSide(8, b4, b8));
+      reroll.addEventListener('click', () => { values = rollValues(side * side); stepperRef.rebuild(true); });
+      seg._buttons = [b4, b8];
+      return [seg, reroll];
+    })(),
+  });
+  const stepperRef = stepper;
+  function setSide(s, b4, b8) {
+    side = s;
+    b4.classList.toggle('on', s === 4);
+    b8.classList.toggle('on', s === 8);
+    values = rollValues(side * side);
+    buildSvg();
+    stepper.rebuild(false);
+  }
+})();
+
+/* ============================================================
+   SIM 04 — Cannon's algorithm (4×4)
+   ============================================================ */
+function buildCannonFrames(A, B) {
+  const n = 4;
+  const idx = (i, j) => i * n + j;
+  // chip positions: aPos[id] = [r,c]
+  let aPos = [], bPos = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { aPos[idx(i, j)] = [i, j]; bPos[idx(i, j)] = [i, j]; }
+  const aVal = [], bVal = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { aVal[idx(i, j)] = A[i][j]; bVal[idx(i, j)] = B[i][j]; }
+  let C = Array.from({ length: n }, () => Array(n).fill(0));
+  let energy = 0, rounds = 0;
+  const frames = [];
+  const snap = (caption, opts = {}) => frames.push(Object.assign({
+    caption, energy, rounds,
+    aPos: aPos.map(p => p.slice()), bPos: bPos.map(p => p.slice()),
+    C: C.map(row => row.slice()), mul: false, done: false }, opts));
+
+  const occupancy = (pos, val) => {
+    const gr = Array.from({ length: n }, () => Array(n).fill(0));
+    pos.forEach((p, id) => { gr[p[0]][p[1]] = val[id]; });
+    return gr;
+  };
+
+  snap(`Matrices <b>A</b> (teal) and <b>B</b> (violet) start in row-major order: processor (i,j) holds A[i,j] and B[i,j]; c = 0 everywhere. Press ▶ to skew.`);
+
+  // skew A: row i left by i
+  let e1 = 0;
+  aPos = aPos.map(([r, c]) => { const nc = ((c - r) % n + n) % n; e1 += Math.abs(c - nc); return [r, nc]; });
+  energy += e1; rounds += 1;
+  snap(`<b>Skew A:</b> row i shifts left circularly by i (row 0 stays). Wrap-around entries reappear at the right edge — shown as a jump, but their message still crosses the row (distance ${n}−i in row i; there are no wraparound wires). Energy <b>+${e1}</b>. Processor (i,j) now holds A[i, (i+j) mod ${n}].`);
+
+  // skew B: col j up by j
+  let e2 = 0;
+  bPos = bPos.map(([r, c]) => { const nr = ((r - c) % n + n) % n; e2 += Math.abs(r - nr); return [nr, c]; });
+  energy += e2; rounds += 1;
+  snap(`<b>Skew B:</b> column j shifts up circularly by j. Energy <b>+${e2}</b>. Now every processor (i,j) holds a matching pair A[i,k], B[k,j] with k = (i+j) mod ${n} — the diagonals line up.`);
+
+  for (let t = 1; t <= n; t++) {
+    // multiply
+    const aG = occupancy(aPos, aVal), bG = occupancy(bPos, bVal);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) C[r][c] += aG[r][c] * bG[r][c];
+    snap(`<b>Iteration ${t} — multiply:</b> every processor adds its local product a·b to c. No messages, no energy. E.g. p(0,0): c += ${aG[0][0]}·${bG[0][0]} = ${aG[0][0] * bG[0][0]} → ${C[0][0]}.`, { mul: true });
+
+    // shift (skip after last multiply? paper does n full iterations; final shift restores the skewed layout)
+    let e3 = 0;
+    aPos = aPos.map(([r, c]) => { const nc = ((c - 1) % n + n) % n; e3 += Math.abs(c - nc); return [r, nc]; });
+    bPos = bPos.map(([r, c]) => { const nr = ((r - 1) % n + n) % n; e3 += Math.abs(r - nr); return [nr, c]; });
+    energy += e3; rounds += 1;
+    if (t < n) {
+      snap(`<b>Iteration ${t} — shift:</b> A moves one step left, B one step up (circular). ${2 * n * n} messages: most are distance-1 hops; the ${2 * n} wrap-arounds jump to the opposite edge but their messages travel distance ${n - 1}. Energy <b>+${e3}</b>.`);
+    } else {
+      snap(`<b>Iteration ${n} — final shift:</b> one more shift returns A and B to the skewed layout, ready for the next multiplication. Energy <b>+${e3}</b>.`);
+    }
+  }
+
+  // verification
+  const ref = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => {
+    let s = 0; for (let k = 0; k < n; k++) s += A[i][k] * B[k][j]; return s;
+  }));
+  const ok = ref.every((row, i) => row.every((v, j) => v === C[i][j]));
+  snap(`<b>Done.</b> After ${n} multiply rounds every pair A[i,k]·B[k,j] has met exactly once at processor (i,j). Total energy <b>${energy}</b> = Θ(n³) — optimal for this layout — with Θ(n) depth. The naive replicate-everything schedule would burn Ω(n<sup>9/2</sup>) on sending A alone.`,
+    { done: true, ok, ref });
+  return frames;
+}
+
+(function simCannon() {
+  const n = 4, cellPx = 88, gapPx = 10;
+  const stageW = n * cellPx + (n - 1) * gapPx, stageH = stageW;
+  const canvas = document.getElementById('cannon-canvas');
+  const checkEl = document.getElementById('cannon-check');
+  let A = roll(), B = roll();
+  function roll() { return Array.from({ length: n }, () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9))); }
+
+  const stage = H('div', { class: 'cannon-stage', style: `width:${stageW}px;height:${stageH}px;` });
+  const cells = [], cvals = [];
+  for (let r = 0; r < n; r++) { cells.push([]); cvals.push([]);
+    for (let c = 0; c < n; c++) {
+      const cval = H('div', { class: 'cval' }, '0');
+      const cell = H('div', { class: 'cannon-cell',
+        style: `left:${c * (cellPx + gapPx)}px;top:${r * (cellPx + gapPx)}px;width:${cellPx}px;height:${cellPx}px;` },
+        H('div', { class: 'cl' }, `${r},${c}`), cval);
+      stage.append(cell); cells[r].push(cell); cvals[r].push(cval);
+    } }
+  // chips
+  const chipsA = [], chipsB = [];
+  for (let id = 0; id < n * n; id++) {
+    const ca = H('div', { class: 'chip a' }, '0');
+    const cb = H('div', { class: 'chip b' }, '0');
+    stage.append(ca, cb); chipsA.push(ca); chipsB.push(cb);
+  }
+  canvas.append(stage);
+  const posA = (r, c) => [c * (cellPx + gapPx) + 6, r * (cellPx + gapPx) + 16];
+  const posB = (r, c) => [c * (cellPx + gapPx) + cellPx - 36, r * (cellPx + gapPx) + 16];
+
+  // Wrap-around entries jump to the opposite edge (with a fade-in) instead of
+  // sliding backwards across the whole grid — the energy meter still charges
+  // the full travel distance.
+  const prevA = Array(n * n).fill(null), prevB = Array(n * n).fill(null);
+  function moveChip(chip, x, y, jump, warp) {
+    chip.classList.remove('warp');
+    if (jump) {
+      chip.style.transition = 'none';
+      chip.style.transform = `translate(${x}px, ${y}px)`;
+      void chip.offsetWidth;
+      chip.style.transition = '';
+      if (warp) chip.classList.add('warp');
+    } else {
+      chip.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  }
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('cannon-controls'),
+    captionEl: document.getElementById('cannon-caption'),
+    metersEl: document.getElementById('cannon-meters'),
+    meters: [
+      { key: 'energy', label: 'Energy', cls: 'energy', sub: 'cumulative' },
+      { key: 'rounds', label: 'Rounds', cls: '', sub: 'message rounds' }],
+    build: () => buildCannonFrames(A, B),
+    render: (f) => {
+      for (let id = 0; id < n * n; id++) {
+        const [ar, ac] = f.aPos[id], [br, bc] = f.bPos[id];
+        const [ax, ay] = posA(ar, ac), [bx, by] = posB(br, bc);
+        // A only ever moves left (a rightward delta = wrap); B only up (downward = wrap)
+        const wrapA = prevA[id] !== null && ac > prevA[id][1];
+        const wrapB = prevB[id] !== null && br > prevB[id][0];
+        moveChip(chipsA[id], ax, ay, prevA[id] === null || wrapA, wrapA);
+        moveChip(chipsB[id], bx, by, prevB[id] === null || wrapB, wrapB);
+        prevA[id] = [ar, ac]; prevB[id] = [br, bc];
+        chipsA[id].textContent = String(Aflat(id));
+        chipsB[id].textContent = String(Bflat(id));
+      }
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        cvals[r][c].textContent = String(f.C[r][c]);
+        cells[r][c].classList.remove('mul');
+        if (f.mul) { void cells[r][c].offsetWidth; cells[r][c].classList.add('mul'); }
+      }
+      if (f.done) {
+        checkEl.innerHTML = f.ok
+          ? `<span class="okpill">✓ C = A·B</span>&nbsp; verified against a direct computation of all ${n * n} dot products.`
+          : `<span class="bad">✗ mismatch — this should never happen</span>`;
+      } else {
+        checkEl.innerHTML = '';
+      }
+    },
+    extraControls: (() => {
+      const reroll = H('button', { class: 'btn' }, '⟳ new matrices');
+      reroll.addEventListener('click', () => { A = roll(); B = roll(); stepperR.rebuild(true); });
+      return [reroll];
+    })(),
+  });
+  const stepperR = stepper;
+  function Aflat(id) { return A[Math.floor(id / n)][id % n]; }
+  function Bflat(id) { return B[Math.floor(id / n)][id % n]; }
+})();
+
+/* expose pure builders for testing */
+window.__spatial = { zOf, cellOfZ, buildBroadcast2D, buildBroadcast1D, buildScanFrames, buildCannonFrames };
+</script>

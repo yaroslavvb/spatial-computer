@@ -1,0 +1,705 @@
+<title>Depth, Wire-Depth &amp; Energy under the Simplified Dally Model</title>
+<style>
+  /* ---------- tokens (shared design language with the companion tutorials) ---------- */
+  :root {
+    --bg: #F7F8FA; --panel: #FFFFFF; --panel-2: #F1F3F6;
+    --ink: #1B222C; --ink-2: #49586B; --ink-3: #8593A4;
+    --line: #DCE2EA; --grid-line: #E9EDF2;
+    --copper: #B45309; --copper-ink: #9A4707; --copper-soft: rgba(180,83,9,0.13);
+    --teal: #0891B2; --teal-soft: rgba(8,145,178,0.10); --teal-ink: #0E7490;
+    --violet: #7C3AED; --violet-soft: rgba(124,58,237,0.08); --violet-ink: #6D28D9;
+    --good: #15803D; --bad: #B42318;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151B; --panel: #171E27; --panel-2: #1C242F;
+      --ink: #E8EDF2; --ink-2: #A9B5C2; --ink-3: #6C7885;
+      --line: #2A3441; --grid-line: #1D2631;
+      --copper: #C9702F; --copper-ink: #E0904F; --copper-soft: rgba(201,112,47,0.16);
+      --teal: #1E97AE; --teal-soft: rgba(30,151,174,0.13); --teal-ink: #4CC9E0;
+      --violet: #8E67EE; --violet-soft: rgba(142,103,238,0.12); --violet-ink: #B7A3F8;
+      --good: #3FA36C; --bad: #E5726A;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F7F8FA; --panel: #FFFFFF; --panel-2: #F1F3F6;
+    --ink: #1B222C; --ink-2: #49586B; --ink-3: #8593A4;
+    --line: #DCE2EA; --grid-line: #E9EDF2;
+    --copper: #B45309; --copper-ink: #9A4707; --copper-soft: rgba(180,83,9,0.13);
+    --teal: #0891B2; --teal-soft: rgba(8,145,178,0.10); --teal-ink: #0E7490;
+    --violet: #7C3AED; --violet-soft: rgba(124,58,237,0.08); --violet-ink: #6D28D9;
+    --good: #15803D; --bad: #B42318;
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151B; --panel: #171E27; --panel-2: #1C242F;
+    --ink: #E8EDF2; --ink-2: #A9B5C2; --ink-3: #6C7885;
+    --line: #2A3441; --grid-line: #1D2631;
+    --copper: #C9702F; --copper-ink: #E0904F; --copper-soft: rgba(201,112,47,0.16);
+    --teal: #1E97AE; --teal-soft: rgba(30,151,174,0.13); --teal-ink: #4CC9E0;
+    --violet: #8E67EE; --violet-soft: rgba(142,103,238,0.12); --violet-ink: #B7A3F8;
+    --good: #3FA36C; --bad: #E5726A;
+  }
+
+  html { background: var(--bg); }
+  body { background: var(--bg); color: var(--ink); font-family: var(--serif);
+    font-size: 17px; line-height: 1.68; margin: 0; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 22px 90px; }
+  .prose { max-width: 68ch; }
+  p { margin: 0 0 1.05em; }
+  a { color: var(--copper-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 650; }
+  code, .m { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); border-radius: 4px; padding: 0.08em 0.35em; }
+  sub, sup { line-height: 0; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+  header { padding: 58px 0 6px; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+    color: var(--copper-ink); text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.14; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
+  .byline { font-family: var(--sans); font-size: 14px; color: var(--ink-2); line-height: 1.6; max-width: 64ch; }
+
+  section { margin-top: 58px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .eyebrow b { color: var(--copper-ink); font-weight: 600; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.22;
+    margin: 0 0 14px; text-wrap: balance; }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; margin: 1.6em 0 0.5em; }
+
+  /* boxes */
+  .note { border-left: 3px solid var(--copper); background: var(--panel); border-radius: 0 8px 8px 0;
+    padding: 13px 18px; margin: 20px 0; font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); }
+  .note b, .note strong { color: var(--ink); }
+  .thm { border: 1px solid var(--line); border-left: 3px solid var(--teal); background: var(--panel);
+    border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 20px 0;
+    font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); line-height: 1.62; }
+  .thm .tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal-ink); display: block; margin-bottom: 5px; font-weight: 600; }
+  .thm b, .thm strong { color: var(--ink); }
+
+  /* result cards */
+  .algo { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 26px 0; overflow: hidden; }
+  .algo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+    padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .algo-tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--copper-ink); }
+  .algo-title { font-family: var(--sans); font-weight: 650; font-size: 15.5px; color: var(--ink); }
+  .algo-verdict { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-left: auto; }
+  .algo-body { padding: 14px 18px 6px; font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); line-height: 1.62; }
+  .algo-body b, .algo-body strong { color: var(--ink); }
+  .bounds-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 18px 16px; font-family: var(--mono); }
+  .bchip { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 7px 12px; min-width: 96px; }
+  .bchip .lbl { font-size: 10px; letter-spacing: 0.11em; color: var(--ink-2); text-transform: uppercase; }
+  .bchip .val { font-size: 14.5px; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .bchip.energy .val { color: var(--copper-ink); }
+  .bchip.spatial { border-left: 3px solid var(--teal); }
+  .bchip.spatial .lbl { color: var(--teal-ink); }
+
+  /* tables */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 24px 0; }
+  table.res { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 13px; min-width: 780px; }
+  table.res th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--ink-2); text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  table.res th.grp-d { color: var(--copper-ink); }
+  table.res th.grp-s { color: var(--teal-ink); }
+  table.res td { padding: 9px 12px; border-bottom: 1px solid var(--grid-line); color: var(--ink-2); vertical-align: top; }
+  table.res tr:last-child td { border-bottom: none; }
+  table.res td.p { color: var(--ink); font-weight: 550; white-space: nowrap; }
+  table.res td.f { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.res td.sep, table.res th.sep { border-left: 1px solid var(--line); }
+  table.res tr.hl td { background: var(--copper-soft); }
+  .tbl-foot { font-family: var(--sans); font-size: 12.5px; color: var(--ink-3); padding: 10px 14px 12px; line-height: 1.6;
+    border-top: 1px solid var(--grid-line); }
+
+  table.consts { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 13.5px; min-width: 560px; }
+  table.consts th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--ink-2); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  table.consts td { padding: 8px 12px; border-bottom: 1px solid var(--grid-line); color: var(--ink-2); }
+  table.consts td.f { font-family: var(--mono); font-size: 12.5px; }
+  table.consts tr:last-child td { border-bottom: none; }
+
+  .fig { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 18px 20px; margin: 24px 0; }
+  .fig-title { font-family: var(--sans); font-size: 14px; font-weight: 650; color: var(--ink); margin-bottom: 3px; }
+  .fig-sub { font-family: var(--sans); font-size: 12.5px; color: var(--ink-3); margin-bottom: 12px; }
+  .fig .cv { display: flex; justify-content: center; }
+  .fig svg { max-width: 100%; height: auto; }
+
+  ul.tight { font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); line-height: 1.62; padding-left: 1.3em; }
+  ul.tight li { margin: 0.45em 0; }
+  ul.tight b, ul.tight strong { color: var(--ink); }
+  ol.tight { font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); line-height: 1.62; padding-left: 1.3em; }
+  ol.tight li { margin: 0.5em 0; }
+  ol.tight b { color: var(--ink); }
+
+  footer { margin-top: 70px; border-top: 1px solid var(--line); padding-top: 20px;
+    font-family: var(--sans); font-size: 13px; color: var(--ink-3); line-height: 1.7; }
+  footer ol { padding-left: 1.4em; }
+  footer li { margin: 0.35em 0; }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Technical report · single-core geometry vs. parallel geometry</div>
+  <h1>Depth, wire-depth &amp; energy under the simplified Dally model — and how they compare to the spatial computer</h1>
+  <p class="byline">
+    We analyze the algorithms of Gianinazzi et&nbsp;al.'s <a href="https://arxiv.org/abs/2205.04934">spatial computer
+    paper</a> (broadcast, reduce, scan, rank selection, sorting, cubic and Strassen matrix multiplication — plus FFT
+    as a bonus) under the <a href="https://cacm.acm.org/opinion/on-the-model-of-computation-point/">simplified
+    explicit-communication model</a> of the <code>simplified-dally-model</code> repo: a single core, memory in the
+    upper half-plane, reads priced at Manhattan distance, writes and arithmetic free. For each algorithm we derive
+    energy, work, depth, and wire-depth, then set the results against the spatial computer's published bounds.
+    The bounds were derived by four parallel analyses (one per problem group), cross-checked at their overlaps and
+    against a separate adversarial verification pass; derivation sketches are included so the results can be checked.
+  </p>
+</header>
+
+<!-- ================= §1 MODELS ================= -->
+<section id="models">
+  <div class="eyebrow"><b>§1</b> · Setup</div>
+  <h2>Two ways to charge for distance</h2>
+  <div class="prose">
+    <p>
+      Both models take Bill Dally's position seriously: the dominant cost of computation is <em>moving data</em>,
+      and movement should be priced by physical (Manhattan) distance. They differ in what the machine looks like.
+    </p>
+  </div>
+
+  <div class="thm">
+    <span class="tag">Model A — simplified Dally model (single core)</span>
+    One sequential core at the origin. Memory cells indexed <span class="m">1, 2, 3, …</span> fill the upper
+    half-plane; cell <em>i</em> sits at Manhattan distance <span class="m">⌈√i⌉</span> (the cells at distance
+    <em>k</em> form a diagonal shell of <span class="m">2k−1</span> cells; <span class="m">k²</span> cells lie within
+    distance <em>k</em>). Programs are three-address code <span class="m">op dest,src1,src2</span>. <b>Reads are
+    priced</b> at the source cell's distance; <b>writes and arithmetic are free</b>; the core keeps no state between
+    instructions. The caller chooses where inputs and outputs live and reads each output cell once at the end; this
+    report adopts the compact prefix <span class="m">1..n</span> for inputs — any other placement only raises costs.
+  </div>
+
+  <div class="thm">
+    <span class="tag">Model B — spatial computer (Gianinazzi et al., arXiv 2205.04934)</span>
+    An unbounded 2-D grid of processors, each with <b>constant</b> memory; in each synchronous step a processor may
+    send one word-sized message to any other processor at <b>energy cost = Manhattan distance</b>. Metrics:
+    <b>energy E</b> (total distance of all messages), <b>depth D</b> (longest chain of consecutively dependent
+    messages), <b>wire-depth D<sub>w</sub></b> (largest total distance along a dependency chain). An input of
+    <em>n</em> words lives on a <span class="m">√n×√n</span> subgrid, one word per processor.
+  </div>
+
+  <div class="prose">
+    <p>
+      The comparison is fair in a way worth stating: for an input of <em>n</em> words, both machines occupy
+      Θ(n) silicon area and both charge one unit of energy per word per unit of Manhattan distance. Model A is
+      "all that area is passive memory, one core computes"; Model B is "every cell of that area is a tiny
+      processor." The bounds below quantify exactly what that architectural choice buys — and what it doesn't.
+    </p>
+  </div>
+
+  <div class="fig">
+    <div class="fig-title">Model A's memory geometry</div>
+    <div class="fig-sub">Cell i at Manhattan distance ⌈√i⌉ from the core; shells of 2k−1 cells; the first 16 cells shown (cf. the repo's figure)</div>
+    <div class="cv" id="halfplane-fig"></div>
+  </div>
+</section>
+
+<!-- ================= §2 METRICS ================= -->
+<section id="metrics">
+  <div class="eyebrow"><b>§2</b> · Metrics</div>
+  <h2>What "depth" means on a one-core machine</h2>
+  <div class="prose">
+    <p>
+      The spatial computer's E / D / D<sub>w</sub> are defined over messages. Model A as specified is sequential, so
+      the mapping needs care. Two readings are honest, and we report both:
+    </p>
+  </div>
+  <ul class="tight">
+    <li><b>Reading 1 — as-specified (serial execution).</b> The core issues one instruction at a time. Then depth
+      degenerates to the instruction count (<span class="m">D = W</span>) and wire-depth to total read cost
+      (<span class="m">D<sub>w</sub> = E</span>). True, but uninformative.</li>
+    <li><b>Reading 2 — dependency-DAG (used in our tables).</b> Keep Model A's reads and placement, but ask what the
+      <em>data-dependency DAG</em> of the program permits if instruction-level parallelism were unlimited:
+      <b>D</b> = critical path in instructions; <b>D<sub>w</sub></b> = max over dependency chains of the sum of
+      per-instruction read distances (the two reads of one instruction travel in parallel, so each instruction
+      contributes its <em>larger</em> read distance). This is the right analogue of the spatial computer's latency
+      metrics: it measures how long signals must travel end-to-end at unit wire speed. It always obeys the
+      geometric floor <span class="m">D<sub>w</sub> ≥ distance of the farthest input the output depends on</span>.</li>
+  </ul>
+  <div class="note">
+    <b>The touch bound — Model A's master lower bound.</b> Any algorithm whose output depends on all <em>n</em> inputs
+    must read every input cell at least once (an unread cell could be perturbed without changing the execution). Reading
+    cells <span class="m">1..n</span> once costs
+    <span class="m">S(n) = Σ<sub>k≤n</sub>⌈√k⌉ = m(m+1)(4m−1)/6</span> for <span class="m">n = m²</span>, i.e.
+    <b>S(n) = (2/3)·n<sup>3/2</sup> + O(n)</b> — and cells 1..n are the cheapest n distinct cells, so no placement does
+    better. Model A therefore has a Θ(n<sup>3/2</sup>) floor for <em>everything that reads its input</em>. The same
+    exponent appears in the spatial computer as the <em>permutation</em> lower bound (its Lemma 3.1: permuting n words
+    costs Ω(n<sup>3/2</sup>)) — but there it gates only data <em>rearrangement</em>, not mere touching. That one
+    difference generates most of the table below.
+  </div>
+</section>
+
+<!-- ================= §3 RESULTS TABLE ================= -->
+<section id="table">
+  <div class="eyebrow"><b>§3</b> · Results</div>
+  <h2>The bounds, side by side</h2>
+  <div class="prose">
+    <p>
+      Θ-bounds unless marked. Model A columns are this report's derivations (Reading 2 for D and D<sub>w</sub>;
+      E excludes the caller's final output reads — for size-n outputs those add another
+      <span class="m">(2/3)n<sup>3/2</sup></span>, never changing the asymptotics except for broadcast). Spatial
+      columns are the paper's Table 1. For matmul, matrices are n×n (N = n² words per matrix), and both models place
+      them in Θ(n²) area.
+    </p>
+  </div>
+
+  <div class="tbl-wrap">
+  <table class="res">
+    <thead>
+      <tr>
+        <th>Problem</th>
+        <th class="grp-d sep">Dally E</th><th class="grp-d">Dally W</th><th class="grp-d">Dally D (DAG)</th><th class="grp-d">Dally D<sub>w</sub> (DAG)</th>
+        <th class="grp-s sep">Spatial E</th><th class="grp-s">Spatial D</th><th class="grp-s">Spatial D<sub>w</sub></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="p">Broadcast (1→n)</td>
+        <td class="f sep">Θ(n) <sup>a</sup></td><td class="f">n</td><td class="f">1</td><td class="f">1 <sup>a</sup></td>
+        <td class="f sep">Θ(n)</td><td class="f">O(log n)</td><td class="f">O(√n)</td>
+      </tr>
+      <tr class="hl">
+        <td class="p">Reduce (sum of n)</td>
+        <td class="f sep">Θ(n<sup>3/2</sup>) exact <sup>b</sup></td><td class="f">n−1</td><td class="f">⌈log₂ n⌉</td><td class="f">Θ(√n)</td>
+        <td class="f sep">Θ(n)</td><td class="f">O(log n)</td><td class="f">O(√n)</td>
+      </tr>
+      <tr class="hl">
+        <td class="p">Scan (prefix sums)</td>
+        <td class="f sep">Θ(n<sup>3/2</sup>) tight <sup>c</sup></td><td class="f">Θ(n)</td><td class="f">O(log n)</td><td class="f">Θ(√n)</td>
+        <td class="f sep">Θ(n)</td><td class="f">O(log n)</td><td class="f">O(√n)</td>
+      </tr>
+      <tr class="hl">
+        <td class="p">Rank selection</td>
+        <td class="f sep">Θ(n<sup>3/2</sup>) <sup>d</sup></td><td class="f">Θ(n)</td><td class="f">O(log² n) whp</td><td class="f">Θ(√n) whp</td>
+        <td class="f sep">Θ(n)</td><td class="f">O(log² n)</td><td class="f">O(√n)</td>
+      </tr>
+      <tr>
+        <td class="p">Sorting</td>
+        <td class="f sep">Θ(n<sup>3/2</sup>) flat <sup>e</sup></td><td class="f">Θ(n log n)</td><td class="f">O(log² n) <sup>f</sup></td><td class="f">O(√n·log² n) <sup>f</sup></td>
+        <td class="f sep">Θ(n<sup>3/2</sup>)</td><td class="f">O(log³ n)</td><td class="f">O(√n)</td>
+      </tr>
+      <tr>
+        <td class="p">Matmul — cubic DAG</td>
+        <td class="f sep">Θ(n³ log n)</td><td class="f">Θ(n³)</td><td class="f">Θ(log n)</td><td class="f">Θ(n)</td>
+        <td class="f sep">Θ(n³)</td><td class="f">Θ(n)</td><td class="f">O(n)</td>
+      </tr>
+      <tr class="hl">
+        <td class="p">Matmul — Strassen</td>
+        <td class="f sep">Θ(n³) optimal <sup>g</sup></td><td class="f">Θ(n<sup>2.807</sup>)</td><td class="f">Θ(log n)</td><td class="f">Θ(n)</td>
+        <td class="f sep">O(n³ √log n)</td><td class="f">O(n<sup>0.861</sup>)</td><td class="f">O(n √log n)</td>
+      </tr>
+      <tr>
+        <td class="p">FFT <span style="color:var(--ink-3)">(bonus)</span></td>
+        <td class="f sep">Θ(n<sup>3/2</sup>)</td><td class="f">Θ(n log n)</td><td class="f">Θ(log n)</td><td class="f">Θ(√n)</td>
+        <td class="f sep" colspan="3">not analyzed in the paper <sup>h</sup></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="tbl-foot">
+    <b>a</b>&nbsp;Free-writes artifact: n copy instructions, each reading cell 1 at distance 1; the destinations'
+    distances are never charged. If the caller reads the n copies, that adds (2/3)n<sup>3/2</sup>.
+    &nbsp;<b>b</b>&nbsp;Fold into a distance-1 accumulator is <em>exactly</em> optimal: E = S(n)+n−2, matching a
+    read-counting lower bound instruction for instruction; the log-depth tree variant pays ≈1.55× more energy.
+    &nbsp;<b>c</b>&nbsp;(2/3)n<sup>3/2</sup> algorithm + (2/3)n<sup>3/2</sup> caller output reads; both terms individually optimal.
+    &nbsp;<b>d</b>&nbsp;Randomized (Floyd–Rivest-style): expected E = (2/3)n<sup>3/2</sup>(1+o(1)) — touch-optimal
+    including the constant; deterministic (median-of-medians): Θ(n<sup>3/2</sup>) worst case.
+    &nbsp;<b>e</b>&nbsp;No log or log log factor; see §4.
+    &nbsp;<b>f</b>&nbsp;Bitonic-network schedule, which costs E = Θ(n<sup>3/2</sup> log² n): in Model A no single
+    schedule we found is simultaneously E-optimal and shallow (the E-optimal mergesort has D = Θ(n log log n)).
+    &nbsp;<b>g</b>&nbsp;Touch-optimal; beats the cubic DAG by a genuine Θ(log n) factor in Model A.
+    &nbsp;<b>h</b>&nbsp;A four-step schedule on the spatial computer gives O(n<sup>3/2</sup>) energy (our sketch, not
+    the paper's); its PRAM-simulation theorem gives O(n<sup>3/2</sup> log n) generically.
+    The spatial scan row assumes input and output stored in Z-order (the paper's own footnote to Table 1);
+    Cannon's wire-depth is printed in the paper's O-form (its Lemma 4.2 proves the Θ-form).
+  </div>
+  </div>
+
+  <h3>Exact leading constants (n = m², touch-tight problems)</h3>
+  <div class="tbl-wrap">
+  <table class="consts">
+    <thead><tr><th>Quantity</th><th>Exact / leading term</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Touch bound S(n) = Σ⌈√k⌉</td><td class="f">m(m+1)(4m−1)/6 = (2/3)n<sup>3/2</sup> + O(n)</td><td>exact closed form</td></tr>
+      <tr><td>Reduce (fold)</td><td class="f">E = S(n) + n − 2</td><td>exactly optimal</td></tr>
+      <tr><td>Scan (running sum, incl. output reads)</td><td class="f">E = 2S(n) + O(n) = (4/3)n<sup>3/2</sup> + O(n)</td><td>tight to leading order</td></tr>
+      <tr><td>Selection (randomized, expected)</td><td class="f">E = (2/3)n<sup>3/2</sup>(1 + o(1))</td><td>touch-tight incl. constant (medium conf.)</td></tr>
+      <tr><td>Sorting (R = log²n mergesort, excl. outputs)</td><td class="f">E ≤ (4√2/3)n<sup>3/2</sup>(1+o(1)) ≈ 1.89·n<sup>3/2</sup></td><td>layout-dependent; ≤2.83× touch</td></tr>
+      <tr><td>FFT (four-step, incl. outputs)</td><td class="f">E ≈ 2n<sup>3/2</sup> + O(n<sup>5/4</sup>)</td><td>Θ tight; constant gap ≈1.5×</td></tr>
+      <tr><td>Any n×n matmul: input touch</td><td class="f">E ≥ (4√2/3)n³ ≈ 1.89·n³</td><td>Strassen achieves Θ(n³)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ================= §4 DERIVATIONS ================= -->
+<section id="derivations">
+  <div class="eyebrow"><b>§4</b> · Derivations</div>
+  <h2>Where each bound comes from</h2>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A1</span><span class="algo-title">Broadcast</span>
+      <span class="algo-verdict">Dally Θ(n) vs spatial Θ(n) — but for opposite reasons</span></div>
+    <div class="algo-body">
+      One <span class="m">copy dest<sub>j</sub>, 1</span> per destination: n instructions, each paying a single
+      distance-1 read of cell 1; destinations are written <em>free</em>. E = n exactly (lower bound: three-address
+      code writes one cell per instruction, and since the core keeps no state, each write of a <em>runtime</em> value
+      must read some cell holding it, at distance ≥ 1 — immediates like the instruction set's <span class="m">set</span>
+      can't produce a value known only at run time). All copies are independent:
+      D = D<sub>w</sub> = 1. <b>This is a model artifact:</b> free writes mean fan-out costs nothing and the value
+      "teleports" — Model A charges the Θ(n<sup>3/2</sup>) only if the caller later reads the n copies. The spatial
+      computer charges the movement honestly (Θ(n) energy through a recursive quadrant tree) and its wire-depth
+      Ω(√n) records the physical fact that the value must travel to the far corner. Dally's actual CACM position
+      prices all transport; the simplification "writes are free" is what breaks the symmetry here.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">n exact</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">1 / 1</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial E / D / D<sub>w</sub></div><div class="val">Θ(n) / O(log n) / O(√n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A2</span><span class="algo-title">Reduce</span>
+      <span class="algo-verdict">the cleanest √n separation</span></div>
+    <div class="algo-body">
+      <b>Fold is exactly optimal.</b> Keep the accumulator in cell 1; execute <span class="m">add 1,1,i</span> for
+      i = 2..n at cost 1 + ⌈√i⌉ each: E = S(n) + n − 2. Matching lower bound: every input must be read once from its
+      resident cell (that's S(n)), and any n-to-1 computation needs ≥ n−1 binary instructions whose remaining n−2
+      operand reads cost ≥ 1 each. Curiously the <em>balanced tree</em> — optimal in every parallel model — is
+      <em>worse</em> here: with level-ℓ partials compacted into cells 1..n/2<sup>ℓ</sup>, its per-level read costs form
+      the series (2/3)n<sup>3/2</sup>·Σ2<sup>−3ℓ/2</sup>, totalling ≈1.03n<sup>3/2</sup> ≈ 1.55× fold. The tree's
+      payoff is latency: D = ⌈log₂n⌉ and D<sub>w</sub> ≤ (2+√2)√n ≈ 3.4√n (a geometric distance series along any
+      leaf-to-root chain), versus fold's chain that passes every read (D = n−1, D<sub>w</sub> ≈ (2/3)n<sup>3/2</sup>).
+      <b>Spatial computer: Θ(n) energy</b> — the grid sums <em>in place</em>; nothing ever travels farther than its
+      quadrant. Verdict: turning memory into processors buys a full <b>√n factor of energy</b> on aggregation, the
+      single strongest separation in this report. Worked instance (n = 16): Dally E = 50+16−2+1 = 65 including the
+      output read; the spatial reduce on a 4×4 grid spends exactly 24.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">S(n)+n−2</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">⌈log₂n⌉ / ≈3.4√n</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial E / D / D<sub>w</sub></div><div class="val">Θ(n) / O(log n) / O(√n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A3</span><span class="algo-title">Scan (prefix sums)</span>
+      <span class="algo-verdict">same story as reduce, plus an output subtlety</span></div>
+    <div class="algo-body">
+      Running sum with the accumulator in cell 1, writing prefix i back into the <em>just-freed</em> cell i (dead the
+      moment it was read): E = S(n) + 2n + O(1) excluding output reads (the O(1) covers preserving prefix₁ before the
+      accumulator overwrites cell 1) — and the caller's n output reads add exactly one
+      more S(n), for (4/3)n<sup>3/2</sup> total, which a matching two-part lower bound (algorithm reads ≥ S(n);
+      caller reads n distinct cells ≥ S(n)) shows is tight to leading order. A pitfall our analysis flagged: writing
+      prefix i directly to cell i <em>inside</em> the add (<span class="m">add i,1,i</span>-style) forces the next
+      step to re-read the running sum from distance ⌈√i⌉ and doubles the constant. For latency, a Blelloch up/down
+      sweep with temporaries compacted into shrinking near-core blocks gives D = 2⌈log₂n⌉+O(1) and
+      D<sub>w</sub> = Θ(√n) at a 2–4× energy premium. <b>Spatial: Θ(n)</b> via the Z-order quadrant tree — again the
+      √n separation, again because partial sums never leave their quadrants.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E (incl. out)</div><div class="val">(4/3)n<sup>3/2</sup> tight</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">O(log n) / Θ(√n)</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial E / D / D<sub>w</sub></div><div class="val">Θ(n) / O(log n) / O(√n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A4</span><span class="algo-title">Rank selection (median)</span>
+      <span class="algo-verdict">sampling cannot save the single core</span></div>
+    <div class="algo-body">
+      In the spatial paper, selection is the marquee result: <b>Θ(n) energy</b>, polynomially below the
+      Ω(n<sup>3/2</sup>) sorting floor, because two sampled pivots let most elements be <em>discarded in place</em> —
+      they are inspected locally but never shipped anywhere. Model A enjoys no such escape: the adversary argument
+      forces every cell to be read (an unread element could straddle the rank-k answer), so
+      E ≥ S(n) = (2/3)n<sup>3/2</sup>. That floor is achievable — a Floyd–Rivest-style algorithm reads a
+      ~n<sup>2/3</sup> sample (≤ n<sup>7/6</sup> cost), selects two pivots, does one partition pass that compacts the
+      O(n<sup>2/3</sup>log n) survivors into the freed near-core cells (free writes!), and recurses — for expected
+      E = (2/3)n<sup>3/2</sup>(1+o(1)), touch-optimal including the constant (deterministic median-of-medians stays
+      Θ(n<sup>3/2</sup>)). <b>The punchline:</b> the spatial computer's cleverest energy win survives only because its
+      compute is co-located with its data; move the same idea to a single core and geometry claws back the whole
+      √n factor. DAG metrics: D = O(log² n) whp, D<sub>w</sub> = Θ(√n) whp (geometrically shrinking survivor sets).
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">(2/3)n<sup>3/2</sup>(1+o(1))</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">O(log²n) / Θ(√n) whp</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial E / D / D<sub>w</sub></div><div class="val">Θ(n) / O(log²n) / O(√n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A5</span><span class="algo-title">Sorting</span>
+      <span class="algo-verdict">the tie: Θ(n<sup>3/2</sup>) in both models</span></div>
+    <div class="algo-body">
+      <b>Upper bound, and it is flat.</b> R-way mergesort with R = log²n and one crucial discipline: never recurse on
+      far-resident data — copy each run into the compact prefix first (that copy <em>is</em> the level's touch pass),
+      sort there, park the sorted run high (writes free), then R-way merge with a heap kept in the first O(R) cells
+      (heap reads cost O(√R) = O(log n) each). The recurrence
+      <span class="m">S(m) = R·S(m/R) + (4√2/3)m<sup>3/2</sup> + O(m√R·log R)</span> has level costs decaying like
+      1/log n per level — summing to <b>(4√2/3)n<sup>3/2</sup>(1+o(1)) ≈ 1.89n<sup>3/2</sup></b>, no log, no log log.
+      (The 4√2/3 constant is for this particular layout — runs parked in cells m+1..2m; other natural accountings land
+      between ≈1.2 and ≈2.4·n<sup>3/2</sup>. The flat-Θ conclusion is layout-independent.)
+      (Contrast: classic full-pass 2-way mergesort re-touches all n words every pass: Θ(n<sup>3/2</sup>log n).)
+      Lower bound: touch, Ω(n<sup>3/2</sup>); the comparison term 2n·log₂n only matters below n ≈ 850.
+      <b>Spatial: Θ(n<sup>3/2</sup>) as well</b> — there it is the <em>permutation</em> bound (elements must
+      physically cross the grid), matched by 2-D mergesort. So the two models agree on sorting's energy for
+      genuinely different reasons: Model A pays to <em>see</em> the data, Model B pays to <em>move</em> it. All that
+      parallelism buys is time: depth O(log³n) versus a serial machine's Θ(n log n) instructions. One more Model A
+      wrinkle: energy and depth resist joint optimization — bitonic gets D = O(log²n) but re-touches everything each
+      stage (E = Θ(n<sup>3/2</sup>log²n)), while the E-optimal mergesort is nearly serial.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">≈1.89·n<sup>3/2</sup></div></div>
+      <div class="bchip"><div class="lbl">Dally W</div><div class="val">Θ(n log n)</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub> (bitonic)</div><div class="val">O(log²n) / O(√n log²n)</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial E / D / D<sub>w</sub></div><div class="val">Θ(n<sup>3/2</sup>) / O(log³n) / O(√n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A6</span><span class="algo-title">Matrix multiplication — cubic DAG</span>
+      <span class="algo-verdict">a real Θ(log n) penalty for classical matmul</span></div>
+    <div class="algo-body">
+      n×n matrices, 2n² input words in cells 1..2n² (so distances reach √2·n and the touch bound is
+      (4√2/3)n³ ≈ 1.89n³). <b>Upper:</b> cache-oblivious recursive blocking with copy-in — a call on b×b blocks
+      copies operand sub-blocks into a compact child region (O(b²) reads at distance O(b)), recurses 8-fold,
+      re-reads partials for the 4 block-additions: <span class="m">M(b) = 8M(b/2) + Θ(b³)</span>. Every one of the
+      log₂n levels costs Θ(n³): <b>M(n) = Θ(n³ log n)</b>. (Naive triple loop: Θ(n⁴); one-level √n-blocking:
+      Θ(n<sup>3.5</sup>); the full recursion is what removes the polynomial penalty.) <b>Lower, and this is the
+      technical heart of the report:</b> a Hong–Kung/red–blue argument adapted to free writes — phases of 2S loads;
+      Loomis–Whitney bounds each phase's multiply-adds by O(S<sup>3/2</sup>) once free-stored partial sums that are
+      <em>later reused</em> are charged to the future loads that bring them back (free stores alone would otherwise
+      let a phase touch unboundedly many C-entries) — yields a <em>loads-only</em> bound Q(S) = Ω(n³/√S) for
+      S ≤ n²/81, assuming no recomputation of product terms. Setting S = d² (the cells within
+      distance d) and summing over dyadic d: each of the ~log₂n scales contributes Ω(n³) of read cost, so
+      <b>E = Ω(n³ log n)</b>. The recursion is optimal; the log n gap to the spatial computer's Cannon (Θ(n³),
+      in-place systolic shifts, no hierarchy to traverse) is real <em>for the cubic DAG</em> (under the standard
+      no-recomputation assumption of I/O lower bounds).
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">Θ(n³ log n)</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">Θ(log n) / Θ(n)</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial (Cannon)</div><div class="val">Θ(n³) / Θ(n) / Θ(n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A7</span><span class="algo-title">Matrix multiplication — Strassen</span>
+      <span class="algo-verdict">the inversion: Strassen wins in Model A, Cannon wins in Model B</span></div>
+    <div class="algo-body">
+      Run Strassen with the same copy-in discipline (operands of a size-b call held compactly at distance O(b);
+      the 7 operand combinations formed <em>one at a time</em> — sequential execution lets scratch be reused, so the
+      working set stays O(b²)): <span class="m">ST(b) = 7·ST(b/2) + Θ(b³)</span>. Because 7 &lt; 8, the level costs
+      now decay geometrically — (7/8)<sup>ℓ</sup> — and the <em>top level dominates</em>:
+      <b>ST(n) = Θ(n³), touch-optimal</b> (any matmul must read its 2n² inputs: Ω(n³)). Two remarkable consequences.
+      <b>(i)</b> In Model A, Strassen beats classical matmul by a genuine Θ(log n) factor of <em>energy</em> — not by
+      its exponent. Its n<sup>2.807</sup> work advantage shows up in W, but the reads, not the arithmetic, are the
+      currency. <b>(ii)</b> The ranking <em>inverts</em> between models. Spatial computer: Cannon is energy-optimal
+      at Θ(n³) and the Strassen-based S3MM pays O(n³√log n) — recursion forces data off the home subgrid, and the
+      paper buys <em>depth</em> (O(n<sup>0.861</sup>) vs Θ(n)) with that energy. Model A: the recursion is free
+      lunch — it matches the geometry of the memory hierarchy — and Strassen is the optimum. Same algorithm, same
+      distance pricing, opposite verdicts, purely because of where the compute sits.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">Θ(n³) optimal</div></div>
+      <div class="bchip"><div class="lbl">Dally W</div><div class="val">Θ(n<sup>2.807</sup>)</div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">Θ(log n) / Θ(n)</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial (S3MM)</div><div class="val">O(n³√log n) / O(n<sup>0.861</sup>) / O(n√log n)</div></div>
+    </div>
+  </div>
+
+  <div class="algo">
+    <div class="algo-head"><span class="algo-tag">A8</span><span class="algo-title">FFT (bonus)</span>
+      <span class="algo-verdict">touch-optimal via the four-step schedule</span></div>
+    <div class="algo-body">
+      The four-step (Bailey) schedule — view n = m² points as an m×m matrix; column FFTs, twiddles, row FFTs — with
+      each sub-FFT <em>compacted</em> into a near-core prefix gives
+      <span class="m">F(n) = 2√n·F(√n) + Θ(n<sup>3/2</sup>)</span>, whose recursive term is only Θ(n<sup>5/4</sup>):
+      the top level dominates and <b>F(n) = Θ(n<sup>3/2</sup>) ≈ 2n<sup>3/2</sup></b> including output reads — no
+      log log, no log, unlike sorting's near-miss. A Hong–Kung cross-check is satisfying: the FFT I/O bound
+      Q(S) = Ω(n log n / log S) summed over dyadic distances has its log <em>exactly cancelled</em> by log S at
+      S ≈ n, confirming Ω(n<sup>3/2</sup>) with no slack. The spatial paper doesn't treat FFT; its PRAM-simulation
+      theorem gives O(n<sup>3/2</sup>log n) generically, and a direct four-step schedule on the grid should give
+      O(n<sup>3/2</sup>) energy (transposes are permutations at Θ(n<sup>3/2</sup>) each, O(1) of them at the top
+      level) — we flag that as our sketch, not a published bound.
+    </div>
+    <div class="bounds-row">
+      <div class="bchip energy"><div class="lbl">Dally E</div><div class="val">≈2·n<sup>3/2</sup></div></div>
+      <div class="bchip"><div class="lbl">Dally D / D<sub>w</sub></div><div class="val">Θ(log n) / ≈3√n</div></div>
+      <div class="bchip spatial"><div class="lbl">Spatial</div><div class="val">O(n<sup>3/2</sup>) sketch</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §5 SYNTHESIS ================= -->
+<section id="synthesis">
+  <div class="eyebrow"><b>§5</b> · Synthesis</div>
+  <h2>What the comparison actually says</h2>
+  <ol class="tight">
+    <li><b>One geometry, two tolls.</b> Both models charge Manhattan distance; they differ in <em>which movements are
+      forced</em>. Model A must haul every operand to one fixed point — its floor is the touch bound
+      (2/3)n<sup>3/2</sup>. Model B computes in place — its floor is the permutation bound, charged only when data
+      must genuinely rearrange. Every row of the table is a corollary of that one sentence.</li>
+    <li><b>Aggregation is where parallel geometry pays: a √n energy separation.</b> Reduce, scan, and selection cost
+      Θ(n<sup>3/2</sup>) on the single core but Θ(n) on the grid. Notably, selection — the spatial paper's most
+      surprising linear-energy result — loses its entire advantage when compute is centralized: sampling still works,
+      but seeing the data at all costs n<sup>3/2</sup>.</li>
+    <li><b>Sorting is a tie at Θ(n<sup>3/2</sup>): parallelism buys only time.</b> When the problem inherently
+      requires global data rearrangement, the grid's energy advantage vanishes — the spatial computer's own
+      permutation lower bound meets Model A's touch bound at the same exponent. The grid still wins depth
+      exponentially (log³n vs n log n serial steps).</li>
+    <li><b>Matmul inverts.</b> Classical cubic matmul: the grid wins a Θ(log n) energy factor (Cannon's in-place
+      shifts vs the unavoidable hierarchy traversal of a centralized memory). Allow Strassen and the single core
+      catches up completely — Θ(n³), touch-optimal, log-free — while on the grid Strassen <em>costs</em> a √log n
+      energy premium and is bought for depth. Whether "Strassen helps" is not a property of the algorithm; it is a
+      property of where the compute sits relative to the data.</li>
+    <li><b>Wire-depth is architecture-invariant.</b> Θ(√n) for reduce/scan/selection, Θ(n) for n×n matmul — in both
+      models, up to the sorting schedule's polylog. It measures how far information must physically travel, and no
+      arrangement of compute changes the diameter of the data. The models agree wherever geometry alone speaks; they
+      disagree exactly where the single-core serialization (E) or the free-writes shortcut (broadcast) intervenes.</li>
+    <li><b>Free writes are the simplification to watch.</b> They make broadcast Θ(n) with wire-depth 1 (physically
+      absurd and pleasantly diagnostic), they let sorted runs / survivors / output blocks be "parked" anywhere at no
+      cost, and they are why several constants above are as small as they are. Pricing writes like reads would roughly
+      double the touch-tight constants and restore broadcast to Θ(n<sup>3/2</sup>) — but changes no other Θ-bound in
+      the table, since every algorithm above reads at least as much as it writes.</li>
+  </ol>
+
+  <div class="note">
+    <b>Worked instance, to make it concrete (n = 16).</b> Summing 16 numbers: Model A pays exactly
+    S(16)+16−2 = 64 reads of energy, +1 to read out the answer → <b>65</b>; the spatial computer's quadrant-tree
+    reduce on a 4×4 grid pays <b>24</b> — and the gap widens as √n. The repo's own worked example
+    (<span class="m">a·b + c·d + e</span> with inputs in cells 1..5) costs <b>15</b>, of which 10 units are first
+    reads of the five inputs and 5 are near-core bookkeeping (temporary re-reads and the exit read) — the same
+    touch-vs-bookkeeping split that governs the asymptotics.
+  </div>
+</section>
+
+<!-- ================= §6 CAVEATS ================= -->
+<section id="caveats">
+  <div class="eyebrow"><b>§6</b> · Scope &amp; caveats</div>
+  <h2>Epistemic status</h2>
+  <ul class="tight">
+    <li><b>These are our derivations.</b> The Dally-model bounds in this report are not published results; they were
+      derived here (four parallel analyses covering disjoint problem groups, then adversarially re-verified, with the
+      derivation sketches above). The spatial-computer column follows Gianinazzi et al.'s Table 1 (with the paper's
+      Z-order proviso for scan, and Lemma 4.2 behind Cannon's row). Confidence is high except where marked:
+      <b>selection is medium-confidence</b> — its expected-energy analysis leans on the standard quickselect-fallback
+      argument, its deterministic constant is unpinned, and its parallel depth is hedged; sorting's leading constant
+      is layout-dependent and its D<sub>w</sub> gap of log²n is likely closable with mesh-style networks; the
+      cubic-matmul lower bound assumes no recomputation of product terms.</li>
+    <li><b>The model is (essentially) a known one.</b> A single processor with access cost f(address) is the
+      Hierarchical Memory Model of Aggarwal, Alpern, Chandra &amp; Snir (STOC 1987); the simplified Dally model is
+      HMM with f(x) = ⌈√x⌉, plus free writes. Our bounds are consistent with the flavor of that literature
+      (polynomial access costs make "touch" the canonical floor); we did not locate exact published statements for
+      f(x) = √x with free writes, so the report keeps its derivations self-contained.</li>
+    <li><b>Conventions that matter:</b> the core holds no state across instructions (every operand is a priced
+      re-read); inputs start in the compact prefix (any other placement only raises costs); D/D<sub>w</sub> in the
+      table use the dependency-DAG reading (Reading 2, §2) with write-after-read hazards removed by renaming;
+      leading constants are placement-dependent where flagged (Strassen's and cubic matmul's upper constants are
+      loose; the touch-side constants are exact).</li>
+    <li><b>What would change with S-word local memory or registers:</b> a register file of size S turns the model
+      into something closer to the paper's S-fat spatial processor / classic external-memory hybrids; the touch bound
+      is unaffected but constants and the sorting/matmul log factors would shift. The spatial paper's own §6 shows its
+      energy and wire-depth bounds scale by 1/√S (depth unchanged) — the comparison's structure survives.</li>
+  </ul>
+</section>
+
+<footer>
+  <div><b>References.</b></div>
+  <ol>
+    <li>L. Gianinazzi, T. Ben-Nun, M. Besta, S. Ashkboos, Y. Baumann, P. Luczynski, T. Hoefler.
+      "The spatial computer: A model for energy-efficient parallel computation." arXiv:2205.04934 (2023).
+      Table 1, Lemmas 2.2, 3.1, 4.1–4.3, Theorems 3.4, 3.7, 4.4.</li>
+    <li>W. Dally. "On the Model of Computation: Point." CACM (2022).
+      <span class="m">cacm.acm.org/opinion/on-the-model-of-computation-point</span> — the position the simplified
+      model operationalizes; published with a companion Counterpoint defending classical models.</li>
+    <li><span class="m">simplified-dally-model</span> repo README: model definition (reads priced at ⌈√idx⌉, writes
+      and arithmetic free, three-address IR, caller-placed I/O) and the cost-15 worked example.</li>
+    <li>A. Aggarwal, B. Alpern, A. Chandra, M. Snir. "A model for hierarchical memory." STOC 1987 — the HMM;
+      access to address x costs f(x).</li>
+    <li>J.-W. Hong, H.T. Kung. "I/O complexity: The red-blue pebble game." STOC 1981 — basis of the cubic-matmul and
+      FFT lower bounds used here (adapted to free writes / loads-only accounting).</li>
+    <li>Classical algorithm sources: K. Batcher (bitonic networks), R. Floyd &amp; R. Rivest (selection by sampling),
+      M. Blum et al. (median-of-medians), D. Bailey (four-step FFT), M. Frigo et al. (cache-oblivious recursive
+      matmul), V. Strassen (1969).</li>
+  </ol>
+  <div style="margin-top:14px">
+    Companion interactive artifacts from this series: the
+    <a href="https://claude.ai/code/artifact/928a2f5e-7ef1-4dd5-93ed-9012cd74ed6b">spatial computer tutorial</a>
+    (simulators for the grid model's broadcast, Z-order scan, and Cannon's algorithm). All exact instance numbers in
+    this report (65, 24, 15) are machine-checked.
+  </div>
+</footer>
+</div>
+
+<script>
+'use strict';
+/* Static figure: half-plane memory layout, shells 1..4, cells 1..16, core below. */
+(function halfplaneFig() {
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const S = (tag, attrs = {}) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+  // spiral placement per the repo's figure script: shell k = cells (k-1)^2+1 .. k^2,
+  // odd shells sweep W->E, even shells E->W; cell at (x, y) with y = k - |x|, core at (0,-1)...
+  // (repo convention: core at origin, cell row y=1..; we place core at (0,0) and cells at y>=1)
+  function cellPos(i) {
+    const k = Math.ceil(Math.sqrt(i));
+    const start = (k - 1) * (k - 1) + 1;
+    const idx = i - start;
+    const x = (k % 2 === 1) ? (-(k - 1) + idx) : ((k - 1) - idx);
+    const y = k - Math.abs(x);
+    return [x, y];
+  }
+  const unit = 46, pad = 26;
+  const XR = 3, YT = 4;
+  const W = pad * 2 + (2 * XR + 1) * unit, H = pad * 2 + (YT + 1) * unit + 14;
+  const px = x => pad + (x + XR) * unit + unit / 2;
+  const py = y => H - pad - y * unit - unit / 2 + 8;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': 'Half-plane memory layout: 16 cells in shells at Manhattan distance 1 to 4 around the core' });
+  // wires: vertical spine + horizontal rows (H-tree style, like the repo figure)
+  const wire = (x1, y1, x2, y2) => svg.append(S('line', { x1, y1, x2, y2, stroke: 'var(--line)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+  wire(px(0), py(0), px(0), py(4));
+  const rowXs = { 1: [-3, 3], 2: [-2, 2], 3: [-1, 1] };
+  for (const [y, [a, b]] of Object.entries(rowXs)) wire(px(a), py(+y), px(b), py(+y));
+  // shells' cells
+  const shellFill = [85, 62, 42, 25].map(p => `color-mix(in srgb, var(--copper) ${p}%, transparent)`);
+  for (let i = 1; i <= 16; i++) {
+    const [x, y] = cellPos(i);
+    const k = Math.ceil(Math.sqrt(i));
+    svg.append(S('circle', { cx: px(x), cy: py(y), r: 11, fill: shellFill[k - 1], stroke: 'var(--copper)', 'stroke-width': 1 }));
+    const t = S('text', { x: px(x), y: py(y) - 16, 'text-anchor': 'middle', fill: 'var(--ink-2)',
+      'font-family': 'var(--mono)', 'font-size': 10.5 });
+    t.textContent = String(i);
+    svg.append(t);
+  }
+  // core
+  svg.append(S('circle', { cx: px(0), cy: py(0), r: 13, fill: 'var(--copper)', stroke: 'var(--ink)', 'stroke-width': 1.2 }));
+  const lbl = S('text', { x: px(0) + 20, y: py(0) + 4, fill: 'var(--copper-ink)', 'font-family': 'var(--sans)',
+    'font-size': 12, 'font-weight': 650 });
+  lbl.textContent = 'core';
+  svg.append(lbl);
+  // distance annotation: read of cell 13 (distance 4)
+  const [x13, y13] = cellPos(13);
+  svg.append(S('path', { d: `M ${px(x13)} ${py(y13) + 13} L ${px(0) - 4} ${py(0) - 11}`, fill: 'none',
+    stroke: 'var(--teal)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+  const cost = S('text', { x: px(0), y: (py(2) + py(1)) / 2 + 4, 'text-anchor': 'middle',
+    fill: 'var(--teal-ink)', 'font-family': 'var(--mono)', 'font-size': 11, 'font-weight': 700,
+    'paint-order': 'stroke', stroke: 'var(--panel)', 'stroke-width': 4 });
+  cost.textContent = 'read cell 13: cost ⌈√13⌉ = 4';
+  svg.append(cost);
+  document.getElementById('halfplane-fig').append(svg);
+})();
+</script>

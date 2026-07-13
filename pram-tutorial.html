@@ -1,0 +1,1573 @@
+<title>PRAM vs Distance — Interactive Tutorial</title>
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --bg: #F7F8FA;
+    --panel: #FFFFFF;
+    --panel-2: #F1F3F6;
+    --ink: #1B222C;
+    --ink-2: #49586B;
+    --ink-3: #8593A4;
+    --line: #DCE2EA;
+    --grid-line: #E9EDF2;
+    --copper: #B45309;
+    --copper-ink: #9A4707;
+    --copper-soft: rgba(180, 83, 9, 0.13);
+    --teal: #0891B2;
+    --teal-soft: rgba(8, 145, 178, 0.12);
+    --violet: #7C3AED;
+    --violet-soft: rgba(124, 58, 237, 0.10);
+    --good: #15803D;
+    --good-soft: rgba(21, 128, 61, 0.12);
+    --bad: #B42318;
+    --bad-soft: rgba(180, 35, 24, 0.10);
+    --halo: #FFFFFF;
+    --badge-teal: #0E7490;
+    --badge-violet: #6D28D9;
+    --badge-text: #FFFFFF;
+    --teal-text: #0E7490;
+    --violet-text: #6D28D9;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151B;
+      --panel: #171E27;
+      --panel-2: #1C242F;
+      --ink: #E8EDF2;
+      --ink-2: #A9B5C2;
+      --ink-3: #6C7885;
+      --line: #2A3441;
+      --grid-line: #1D2631;
+      --copper: #C9702F;
+      --copper-ink: #E0904F;
+      --copper-soft: rgba(201, 112, 47, 0.16);
+      --teal: #1E97AE;
+      --teal-soft: rgba(30, 151, 174, 0.16);
+      --violet: #8E67EE;
+      --violet-soft: rgba(142, 103, 238, 0.14);
+      --good: #3FA36C;
+      --good-soft: rgba(63, 163, 108, 0.15);
+      --bad: #E5726A;
+      --bad-soft: rgba(229, 114, 106, 0.14);
+      --halo: #171E27;
+      --badge-teal: #3FC0D8;
+      --badge-violet: #A78BFA;
+      --badge-text: #0E1319;
+      --teal-text: #4CC9E0;
+      --violet-text: #B7A3F8;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F7F8FA; --panel: #FFFFFF; --panel-2: #F1F3F6;
+    --ink: #1B222C; --ink-2: #49586B; --ink-3: #8593A4;
+    --line: #DCE2EA; --grid-line: #E9EDF2;
+    --copper: #B45309; --copper-ink: #9A4707; --copper-soft: rgba(180,83,9,0.13);
+    --teal: #0891B2; --teal-soft: rgba(8,145,178,0.12);
+    --violet: #7C3AED; --violet-soft: rgba(124,58,237,0.10);
+    --good: #15803D; --good-soft: rgba(21,128,61,0.12);
+    --bad: #B42318; --bad-soft: rgba(180,35,24,0.10);
+    --halo: #FFFFFF;
+    --badge-teal: #0E7490; --badge-violet: #6D28D9; --badge-text: #FFFFFF;
+    --teal-text: #0E7490; --violet-text: #6D28D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151B; --panel: #171E27; --panel-2: #1C242F;
+    --ink: #E8EDF2; --ink-2: #A9B5C2; --ink-3: #6C7885;
+    --line: #2A3441; --grid-line: #1D2631;
+    --copper: #C9702F; --copper-ink: #E0904F; --copper-soft: rgba(201,112,47,0.16);
+    --teal: #1E97AE; --teal-soft: rgba(30,151,174,0.16);
+    --violet: #8E67EE; --violet-soft: rgba(142,103,238,0.14);
+    --good: #3FA36C; --good-soft: rgba(63,163,108,0.15);
+    --bad: #E5726A; --bad-soft: rgba(229,114,106,0.14);
+    --halo: #171E27;
+    --badge-teal: #3FC0D8; --badge-violet: #A78BFA; --badge-text: #0E1319;
+    --teal-text: #4CC9E0; --violet-text: #B7A3F8;
+  }
+
+  /* ---------- base ---------- */
+  html { background: var(--bg); }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--serif); font-size: 17px; line-height: 1.68; margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 90px; }
+  .prose { max-width: 66ch; }
+  p { margin: 0 0 1.05em; }
+  a { color: var(--copper-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  strong { font-weight: 650; }
+  code, .m { font-family: var(--mono); font-size: 0.86em; background: var(--panel-2); border-radius: 4px; padding: 0.08em 0.35em; }
+  sub, sup { line-height: 0; }
+  :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; border-radius: 4px; }
+
+  header { padding: 64px 0 8px; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--copper-ink); text-transform: uppercase; margin-bottom: 18px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
+  .byline { font-family: var(--sans); font-size: 14px; color: var(--ink-2); line-height: 1.6; max-width: 62ch; }
+  .hero-strip { margin: 30px 0 6px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 14px 8px; }
+  .hero-card .hlbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-top: 4px; text-align: center; }
+  .hero-strip svg { max-width: 100%; height: auto; display: block; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 8px; font-family: var(--sans); }
+  .toc a { font-size: 13px; color: var(--ink-2); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: var(--panel); }
+  .toc a:hover { border-color: var(--copper); color: var(--copper-ink); }
+
+  section { margin-top: 66px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .eyebrow b { color: var(--copper-ink); font-weight: 600; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 27px; line-height: 1.22; margin: 0 0 16px; letter-spacing: -0.005em; text-wrap: balance; }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; margin: 1.5em 0 0.5em; }
+
+  .defs { border-left: 3px solid var(--copper); background: var(--panel); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 20px 0; font-family: var(--sans); font-size: 14.5px; color: var(--ink-2); }
+  .defs dt { font-weight: 650; color: var(--ink); display: inline; }
+  .defs dd { display: inline; margin: 0; }
+  .defs div { margin: 6px 0; }
+
+  /* ---------- sim card ---------- */
+  .sim { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 28px 0; overflow: hidden; }
+  .sim-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 13px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .sim-tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--copper-ink); }
+  .sim-title { font-family: var(--sans); font-weight: 650; font-size: 15.5px; color: var(--ink); }
+  .sim-bounds { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-left: auto; }
+  .sim-body {
+    padding: 20px 18px 8px;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 22px 100%;
+  }
+  .canvas { display: flex; justify-content: center; }
+  .canvas svg { max-width: 100%; height: auto; display: block; }
+  .scrollx { overflow-x: auto; padding-bottom: 6px; }
+  .scrollx svg { display: block; margin: 0 auto; }
+  .scrollx svg:not(.wide) { max-width: 100%; height: auto; }
+
+  .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px 4px; font-family: var(--sans); }
+  .btn { font-family: var(--sans); font-size: 14px; font-weight: 550; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; line-height: 1; }
+  .btn:hover:not(:disabled) { border-color: var(--copper); color: var(--copper-ink); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn.arrow { font-size: 16px; padding: 9px 16px; font-weight: 700; }
+  .step-label { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); min-width: 86px; text-align: center; }
+  .ticks { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .tick { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink-2); background: transparent; padding: 0; cursor: pointer; }
+  .tick.done { background: var(--ink-2); border-color: var(--ink-2); }
+  .tick.cur { background: var(--copper); border-color: var(--copper); transform: scale(1.25); }
+  .spacer { flex: 1; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font-family: var(--sans); font-size: 13px; padding: 7px 12px; border: none; cursor: pointer; background: var(--panel); color: var(--ink-2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--copper-soft); color: var(--copper-ink); font-weight: 600; }
+
+  .caption { font-family: var(--sans); font-size: 14.5px; line-height: 1.62; color: var(--ink-2); padding: 12px 18px 14px; min-height: 4.4em; }
+  .caption strong, .caption b { color: var(--ink); font-weight: 650; }
+  .caption .ok { color: var(--good); font-weight: 650; }
+  .caption .bad { color: var(--bad); font-weight: 650; }
+
+  .meters { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 18px 18px; font-family: var(--mono); }
+  .meter { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 8px 14px; min-width: 108px; }
+  .meter .lbl { font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+  .meter .val { font-size: 21px; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 2px; }
+  .meter.energy .val { color: var(--copper-ink); }
+  .meter .sub { font-size: 11px; color: var(--ink-3); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 18px 10px; font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); }
+  .legend .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* verdict chips (conflict lab) */
+  .vchips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 0; font-family: var(--sans); }
+  .vchip { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 4px 12px; border: 1.5px solid transparent; }
+  .vchip.ok { background: var(--good-soft); color: var(--good); }
+  .vchip.no { background: var(--bad-soft); color: var(--bad); }
+  .vchip.sel { border-color: currentColor; }
+
+  /* program listing (Dally sims) */
+  .dally-flex { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: center; }
+  .prog { font-family: var(--mono); font-size: 12.5px; line-height: 1.9; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; color: var(--ink-2); min-width: 170px; }
+  .prog .ln { display: block; padding: 0 6px; border-radius: 4px; white-space: pre; }
+  .prog .ln.cur { background: var(--copper-soft); color: var(--copper-ink); font-weight: 700; }
+  .prog .ln.done { color: var(--ink-3); }
+
+  /* capstone tabs */
+  .tabpanes > div[hidden] { display: none; }
+
+  .fig { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 18px 20px; margin: 24px 0; font-family: var(--sans); }
+  .fig-title { font-size: 14px; font-weight: 650; color: var(--ink); margin-bottom: 3px; }
+  .fig-sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 14px; }
+  .fig-note { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.55; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin: 24px 0; }
+  table.bounds { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 13.5px; min-width: 640px; }
+  table.bounds th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  table.bounds td { padding: 10px 14px; border-bottom: 1px solid var(--grid-line); color: var(--ink-2); vertical-align: top; }
+  table.bounds tr:last-child td { border-bottom: none; }
+  table.bounds td.p { color: var(--ink); font-weight: 550; }
+  table.bounds td.f { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.bounds tr.hl td { background: var(--copper-soft); }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding-top: 22px; font-family: var(--sans); font-size: 13px; color: var(--ink-3); line-height: 1.7; }
+  footer .cite { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-top: 10px; color: var(--ink-2); overflow-x: auto; }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Interactive tutorial · three models of computation</div>
+  <h1>PRAM, and the price<br>of pretending distance away</h1>
+  <p class="byline">
+    The <strong>PRAM</strong> is parallel computing’s founding abstraction: any processor reaches any memory cell in
+    one step. Bill Dally’s <a href="https://cacm.acm.org/opinion/on-the-model-of-computation-point/">CACM 2022
+    “On the Model of Computation”</a> argues that this is exactly the wrong thing to assume on modern silicon —
+    and the <a href="https://arxiv.org/abs/2205.04934">spatial computer</a> (Gianinazzi et al.) extends the
+    distance-aware view to many cores. This tutorial explains PRAM with step-through simulators, then puts all three
+    models side by side — including the
+    <span class="m">simplified-dally-model</span> single-core cost model and its worked example, priced live.
+  </p>
+  <div class="hero-strip" id="hero-strip" aria-hidden="true"></div>
+  <nav class="toc">
+    <a href="#pram">§1 The PRAM</a>
+    <a href="#variants">§2 Conflict lab</a>
+    <a href="#toolbox">§3 Algorithm toolbox</a>
+    <a href="#dally">§4 Dally’s model</a>
+    <a href="#spatial">§5 Spatial computer</a>
+    <a href="#capstone">§6 One job, three lenses</a>
+    <a href="#table">§7 Side by side</a>
+  </nav>
+</header>
+
+<!-- ================= §1 PRAM ================= -->
+<section id="pram">
+  <div class="eyebrow"><b>§1</b> · The parallel random-access machine</div>
+  <h2>A machine where memory has no geography</h2>
+  <div class="prose">
+    <p>
+      The PRAM (introduced at STOC 1978 by Fortune &amp; Wyllie and, independently, by Goldschlager) is the RAM model
+      with the processor count turned up: <em>p</em> processors
+      share one global memory and march in <strong>synchronous lockstep</strong>. In every time-step, each processor
+      may <strong>read a shared cell or two, compute locally, and write one shared cell</strong> — and within a step,
+      all reads complete before any write lands. (Formulations differ on one vs O(1) reads per step; we draw a
+      two-read addition as a single step.) The radical simplification is uniformity: reading the cell next door and
+      reading a cell “across the machine” both cost exactly one step. Memory has no geography.
+    </p>
+    <p>
+      That simplification is what made the model productive. Freed from machine details, PRAM theory mapped the
+      <em>structure</em> of parallelism itself: <strong>work</strong> W (total operations),
+      <strong>time/depth</strong> T (steps on unlimited processors), and Brent’s scheduling theorem —
+      <span class="m">T<sub>p</sub> ≤ W/p + T</span> — which says any <em>greedy</em> schedule comes within a factor
+      of about two of the best possible, once you know W and T. Prefix sums, list ranking, Euler tours, parallel connectivity: the classic parallel toolbox
+      was built and analyzed here.
+    </p>
+    <p>
+      Watch the model’s favorite opening move: summing n numbers with a binary tree of additions —
+      n/2 processors, log n steps. Note the meter that stays dark.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-pram">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 01</span>
+      <span class="sim-title">PRAM tree-sum: 16 numbers, 8 processors</span>
+      <span class="sim-bounds">W = n−1 ops · T = log₂n steps</span>
+    </div>
+    <div class="sim-controls" id="pram-controls"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--teal)"></span>read</span>
+      <span><span class="sw" style="background:var(--copper)"></span>write</span>
+      <span><span class="sw" style="background:var(--ink-3)"></span>idle processor</span>
+    </div>
+    <div class="sim-body"><div class="scrollx" id="pram-canvas"></div></div>
+    <div class="caption" id="pram-caption"></div>
+    <div class="meters" id="pram-meters"></div>
+  </div>
+</section>
+
+<!-- ================= §2 VARIANTS ================= -->
+<section id="variants">
+  <div class="eyebrow"><b>§2</b> · EREW · CREW · CRCW</div>
+  <h2>What happens when two processors collide?</h2>
+  <div class="prose">
+    <p>
+      The PRAM family splits on one question: may two processors touch the <em>same cell</em> in the same step?
+      <strong>EREW</strong> (exclusive read, exclusive write) says never. <strong>CREW</strong> allows shared reading
+      but a single writer. <strong>CRCW</strong> allows both, and then needs a rule for write collisions:
+      <strong>Common</strong> (all writers must agree on the value), <strong>Arbitrary</strong> (one unspecified
+      writer wins), or <strong>Priority</strong> (the lowest-numbered processor wins).
+    </p>
+    <p>
+      The variants genuinely differ in power — computing the OR of n bits takes O(1) on a Common-CRCW machine
+      (every 1-holder writes “1” to the same cell) but Ω(log n) on CREW, a lower bound of Cook, Dwork &amp;
+      Reischuk — yet not by much: any step of a
+      Priority-CRCW PRAM can be simulated on an EREW PRAM with O(log p) slowdown by sorting the access requests.
+      (A fourth write rule, <strong>Combining</strong>, merges colliding writes with an operator like + or max.)
+      Logarithmic factors aside, the family stands or falls together.
+    </p>
+    <p>
+      Step through five collision scenarios below, and flip the variant selector to see which machines accept each
+      one and what value lands in memory.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-conflict">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 02</span>
+      <span class="sim-title">Conflict lab: one shared step, five rulebooks</span>
+      <span class="sim-bounds">EREW ⊆ CREW ⊆ CRCW</span>
+    </div>
+    <div class="sim-controls" id="conflict-controls"></div>
+    <div class="vchips" id="conflict-chips" aria-label="Verdict for each PRAM variant"></div>
+    <div class="sim-body"><div class="canvas" id="conflict-canvas"></div></div>
+    <div class="caption" id="conflict-caption"></div>
+  </div>
+</section>
+
+<!-- ================= §3 TOOLBOX ================= -->
+<section id="toolbox">
+  <div class="eyebrow"><b>§3</b> · The algorithm toolbox</div>
+  <h2>Three PRAM classics, one “free” resource each</h2>
+  <div class="prose">
+    <p>
+      The PRAM’s founding results each exploit one of its idealizations to the hilt. The three below are chosen for
+      exactly that reason: the <strong>scan</strong> leans on free lockstep synchrony, <strong>pointer jumping</strong>
+      leans on distance-free memory, and <strong>CRCW max</strong> leans on unbounded concurrent writes. Step through
+      each — and keep one eye on what the moves would cost on real silicon.
+    </p>
+    <h3>Prefix sums in log n rounds (Hillis–Steele)</h3>
+    <p>
+      One processor per element. In round k = 1, 2, …, every element adds the value
+      2<sup>k−1</sup> positions to its left (strides 1, 2, 4, …) — and because a PRAM round completes <em>all reads before any write</em>,
+      the n simultaneous read-modify-writes can’t trample each other. After ⌈log₂ n⌉ rounds every inclusive prefix is
+      done, at the price of Θ(n log n) work instead of the sequential n−1 — depth bought with work. Note the reads’
+      <em>reach</em>: the final round’s stride is n/2 cells. Uniform memory makes that free; a distance model would
+      charge those long arcs the most. (The work-efficient fix, Blelloch’s up/down-sweep tree, is what the
+      <a href="https://claude.ai/code/artifact/928a2f5e-7ef1-4dd5-93ed-9012cd74ed6b">spatial-computer tutorial</a>
+      runs over Z-order quadrants for Θ(n) energy.)
+    </p>
+  </div>
+
+  <div class="sim" id="sim-hs">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 03</span>
+      <span class="sim-title">Hillis–Steele inclusive scan — n = 8, p = 8</span>
+      <span class="sim-bounds">T = ⌈log₂n⌉ · W = n·log n − (n−1)</span>
+    </div>
+    <div class="sim-controls" id="hs-controls"></div>
+    <div class="sim-body"><div class="scrollx" id="hs-canvas"></div></div>
+    <div class="caption" id="hs-caption"></div>
+    <div class="meters" id="hs-meters"></div>
+  </div>
+
+  <div class="prose">
+    <h3>Pointer jumping: list ranking in log n rounds</h3>
+    <p>
+      A linked list lies scattered across memory — cell order and list order are unrelated, which is the honest
+      picture of real linked structures. Sequentially, computing each node’s distance to the tail means chasing
+      pointers n times. The PRAM collapses it to ⌈log₂ n⌉ rounds: in each, <em>every</em> node adds its successor’s
+      counter to its own and re-points itself at its successor’s successor, halving every chain simultaneously.
+      Watch what the model hands out: n arbitrary dereferences per round, each to wherever the pointer happens to
+      aim, all unit cost. This is the PRAM habit distance models punish hardest — the spatial computer’s
+      Ω(n<sup>3/2</sup>) permutation bound is, in effect, the invoice for scattering a list across a chip.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-jump">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 04</span>
+      <span class="sim-title">Pointer jumping (list ranking) — n = 8</span>
+      <span class="sim-bounds">T = ⌈log₂n⌉ · W = O(n log n)</span>
+    </div>
+    <div class="sim-controls" id="jump-controls"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--copper)"></span>next-pointer (this round’s jumps solid)</span>
+      <span><span class="sw" style="background:var(--badge-teal)"></span>d = distance counted so far</span>
+      <span><span class="sw" style="background:var(--good)"></span>final rank from tail</span>
+    </div>
+    <div class="sim-body"><div class="scrollx" id="jump-canvas"></div></div>
+    <div class="caption" id="jump-caption"></div>
+    <div class="meters" id="jump-meters"></div>
+  </div>
+
+  <div class="prose">
+    <h3>Maximum in O(1) — when processors and fan-in are free</h3>
+    <p>
+      The Common-CRCW machine finds the max of n values in <strong>two rounds, for any n</strong>, using one
+      processor per ordered pair: every processor whose left element loses its comparison writes a 1 into that
+      element’s “loser” flag (many writers, same value, same cell — legal under Common); the unique survivor then
+      writes itself out. It is the conflict lab’s same-value-write scenario weaponized into an algorithm, and the
+      purest demo of what CRCW hands out free: n² hardware and unbounded write fan-in. An EREW machine provably
+      cannot do this — max takes Ω(log n) there — and no physical machine comes close.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-max">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 05</span>
+      <span class="sim-title">CRCW-Common max — n = 6, p = n(n−1) = 30</span>
+      <span class="sim-bounds">T = 2 · W = Θ(n²)</span>
+    </div>
+    <div class="sim-controls" id="max-controls"></div>
+    <div class="sim-body"><div class="scrollx" id="max-canvas"></div></div>
+    <div class="caption" id="max-caption"></div>
+    <div class="meters" id="max-meters"></div>
+  </div>
+</section>
+
+<!-- ================= §4 DALLY ================= -->
+<section id="dally">
+  <div class="eyebrow"><b>§4</b> · The simplified Dally model</div>
+  <h2>The wires are the computer: pricing a single core’s reads</h2>
+  <div class="prose">
+    <p>
+      Dally’s argument is physical, and he brings receipts: a 32-bit add costs about <strong>20 fJ</strong>, while
+      fetching its two operand words from main memory costs <strong>1.3 nJ</strong> — “64,000× less” for the
+      arithmetic, in his words. Even on-chip, moving those two words a single millimeter costs 1.9 pJ (a hundred
+      adds), and corner-to-corner across a 400 mm² chip, 77 pJ. “Because communication completely dominates the cost
+      of computation, our model of computation must consider communication, and to do so, it must have a model of
+      location.” His proposal, <strong>PECM</strong> (the parallel explicit communication model), keeps PRAM’s
+      unit-cost arithmetic but assigns every processor and memory a location and prices each access by a distance
+      function — Manhattan distance for on-chip traffic.
+    </p>
+    <p>
+      The <span class="m">simplified-dally-model</span> distills this to a single processor. Memory cells are laid
+      out in the <strong>upper half-plane</strong> around a core at the origin, linearly indexed along diagonal
+      shells; cell <span class="m">i</span> sits at Manhattan distance <span class="m">⌈√i⌉</span>. The pricing is
+      brutal and clean: <strong>a read costs its distance; writes and arithmetic are free</strong>. A function call
+      prices out as: the caller places every input byte, the program (a three-address IR) executes, and the outputs
+      are read from caller-specified cells at standard read cost.
+    </p>
+    <p>
+      Geometry does all the work here. Only ~d² cells fit within distance d, so <em>touching n values costs
+      Θ(n<sup>3/2</sup>) no matter what</em> — the √ that PRAM hides. And once reads have prices, <em>placement</em>
+      becomes an optimization variable: below is the repo’s worked example
+      <span class="m">a·b + c·d + e</span>, priced live. Flip the placement and watch the same five instructions
+      change price — under PRAM the two placements are indistinguishable.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-dally">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 06</span>
+      <span class="sim-title">Price a function call: myfunc(a,b,c,d,e) = a·b + c·d + e</span>
+      <span class="sim-bounds">read cost = ⌈√idx⌉ · writes free</span>
+    </div>
+    <div class="sim-controls" id="dally-controls"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--copper)"></span>priced read</span>
+      <span><span class="sw" style="background:var(--ink-3)"></span>free write-back</span>
+      <span><span class="sw" style="background:var(--teal)"></span>input</span>
+      <span><span class="sw" style="background:var(--violet)"></span>intermediate</span>
+    </div>
+    <div class="sim-body"><div class="dally-flex"><div class="prog" id="dally-prog" aria-label="IR program"></div><div class="canvas" id="dally-canvas" style="flex:1;min-width:280px"></div></div></div>
+    <div class="caption" id="dally-caption"></div>
+    <div class="meters" id="dally-meters"></div>
+  </div>
+</section>
+
+<!-- ================= §5 SPATIAL ================= -->
+<section id="spatial">
+  <div class="eyebrow"><b>§5</b> · The spatial computer</div>
+  <h2>Dally’s lens, multiprocessor edition</h2>
+  <div class="prose">
+    <p>
+      The spatial computer (Gianinazzi, Ben-Nun, Besta, Ashkboos, Baumann, Luczynski, Hoefler; arXiv 2205.04934)
+      applies the same physics to a <em>parallel</em> machine: an unbounded 2-D grid of processors with constant
+      local memory, where sending a message costs its Manhattan distance in <strong>energy</strong>, and
+      <strong>depth</strong> counts the longest chain of dependent messages. It is the PRAM’s opposite number: where
+      PRAM makes communication invisible, the spatial computer makes it the <em>only</em> thing you pay for.
+    </p>
+    <p>
+      The two are formally connected. The spatial paper shows any EREW PRAM algorithm with p processors, m memory
+      cells and T steps runs on the grid in <span class="m">O(p(√p + √m)·T)</span> energy — lay the simulated shared
+      memory out as a √m×√m subgrid and route each virtual access as a real message. PRAM algorithms aren’t wrong;
+      they’re optimistically priced: each “unit” PRAM access really costs up to about √p + √m in distance. Algorithms redesigned
+      for locality (Z-order scans, quadrant-recursive broadcasts, Cannon’s matmul) beat the simulation by polynomial
+      factors — that story, with four more simulators, is in the
+      <a href="https://claude.ai/code/artifact/928a2f5e-7ef1-4dd5-93ed-9012cd74ed6b">companion tutorial</a>.
+    </p>
+  </div>
+</section>
+
+<!-- ================= §6 CAPSTONE ================= -->
+<section id="capstone">
+  <div class="eyebrow"><b>§6</b> · Capstone</div>
+  <h2>One job, three lenses: add up 16 numbers</h2>
+  <div class="prose">
+    <p>
+      The same task — sum 16 numbers — priced by each model. Flip between the tabs: the numbers are identical, the
+      machines are not. PRAM finishes in 4 uniform steps and reports no communication at all. The Dally core must
+      physically fetch every operand from its shell — 65 distance units, no parallelism. The spatial computer spreads
+      the data over 16 tiny cores and gathers with a quadrant tree: 24 energy, 2 message rounds.
+    </p>
+  </div>
+
+  <div class="sim" id="sim-cap">
+    <div class="sim-head">
+      <span class="sim-tag">SIM 07</span>
+      <span class="sim-title">Σ of 16 values under PRAM / Dally / spatial</span>
+      <span class="sim-bounds" id="cap-bounds">same input · three prices</span>
+    </div>
+    <div class="sim-controls" style="padding-bottom:0" id="cap-tabs-row"></div>
+    <div class="tabpanes">
+      <div id="cap-pane-pram">
+        <div class="sim-controls" id="cap-pram-controls"></div>
+        <div class="sim-body"><div class="scrollx" id="cap-pram-canvas"></div></div>
+        <div class="caption" id="cap-pram-caption"></div>
+        <div class="meters" id="cap-pram-meters"></div>
+      </div>
+      <div id="cap-pane-dally" hidden>
+        <div class="sim-controls" id="cap-dally-controls"></div>
+        <div class="sim-body"><div class="canvas" id="cap-dally-canvas"></div></div>
+        <div class="caption" id="cap-dally-caption"></div>
+        <div class="meters" id="cap-dally-meters"></div>
+      </div>
+      <div id="cap-pane-spatial" hidden>
+        <div class="sim-controls" id="cap-spatial-controls"></div>
+        <div class="sim-body"><div class="canvas" id="cap-spatial-canvas"></div></div>
+        <div class="caption" id="cap-spatial-caption"></div>
+        <div class="meters" id="cap-spatial-meters"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-title">Scoreboard: summing n = 16 numbers</div>
+    <div class="fig-sub">Exact counts for the instances above — note the three models price <em>different quantities</em></div>
+    <div class="tbl-wrap" style="border:none;margin:0"><table class="bounds">
+      <thead><tr><th></th><th>PRAM (EREW)</th><th>Simplified Dally</th><th>Spatial computer</th></tr></thead>
+      <tbody>
+        <tr><td class="p">Hardware assumed</td><td>8 processors, uniform shared memory</td><td>1 core, memory in half-plane shells</td><td>16 grid processors, O(1) memory each</td></tr>
+        <tr><td class="p">Parallel time</td><td class="f">4 steps</td><td class="f">15 sequential adds</td><td class="f">2 message rounds</td></tr>
+        <tr><td class="p">Communication priced</td><td class="f">0 (not modeled)</td><td class="f">65 distance units</td><td class="f">24 energy units</td></tr>
+        <tr><td class="p">Asymptotics</td><td class="f">T = Θ(log n)</td><td class="f">cost = Θ(n<sup>3/2</sup>)</td><td class="f">E = Θ(n), D = Θ(log n)</td></tr>
+        <tr><td class="p">What the number teaches</td><td>dependency structure of the algorithm</td><td>data movement dominates even sequentially</td><td>layout + communication co-design</td></tr>
+      </tbody>
+    </table></div>
+    <div class="fig-note">
+      Dally’s 65 = 49 (reading each input once from shells at distance ⌈√i⌉, i=2…16) + 15 (re-reading the
+      accumulator at distance 1) + 1 (reading the result out). Even a smarter schedule cannot beat the ~49:
+      every input must be touched once, and only d² cells live within distance d.
+    </div>
+  </div>
+</section>
+
+<!-- ================= §7 TABLE ================= -->
+<section id="table">
+  <div class="eyebrow"><b>§7</b> · Side by side</div>
+  <h2>Three models, one physics question</h2>
+
+  <div class="tbl-wrap"><table class="bounds">
+    <thead><tr><th></th><th>PRAM</th><th>Simplified Dally model</th><th>Spatial computer</th></tr></thead>
+    <tbody>
+      <tr><td class="p">Origin</td><td>Fortune &amp; Wyllie, STOC 1978</td><td>Dally, CACM 2022 (this repo’s single-core distillation)</td><td>Gianinazzi et al., arXiv 2205.04934</td></tr>
+      <tr><td class="p">Machine picture</td><td>p synchronous processors + one shared memory</td><td>1 core at origin; memory cells on half-plane shells, cell i at distance ⌈√i⌉</td><td>unbounded 2-D grid of processors, O(1) memory each, any-to-any messages</td></tr>
+      <tr><td class="p">Cost of a memory access</td><td class="f">1 step, any cell</td><td class="f">read = Manhattan distance; write = 0</td><td class="f">message = Manhattan distance (energy)</td></tr>
+      <tr><td class="p">What’s free</td><td>all communication</td><td>writes, arithmetic</td><td>local compute; parallelism itself</td></tr>
+      <tr><td class="p">Objective(s)</td><td>time T, work W</td><td>total read cost of a call</td><td>energy E, depth D, wire-depth D<sub>w</sub></td></tr>
+      <tr><td class="p">Does data layout matter?</td><td>no — access is uniform</td><td><b>entirely</b> — placement is the game</td><td><b>entirely</b> — Z-order, quadrants, skews</td></tr>
+      <tr><td class="p">Signature results</td><td>log-depth scan, list ranking, Brent’s theorem</td><td>function-call pricing; touching n values costs Θ(n<sup>3/2</sup>)</td><td>Θ(n) scan &amp; selection, Θ(n<sup>3/2</sup>) sorting, Θ(n³) Cannon; permutation lower bound</td></tr>
+      <tr><td class="p">Blind spot</td><td>communication, energy, locality</td><td>parallelism (one core by design)</td><td>local memory hierarchy is abstracted (until the S-fat variant)</td></tr>
+      <tr><td class="p">Bridge to the others</td><td>—</td><td>PRAM access ↦ priced read; the √ reappears</td><td>simulates EREW PRAM in O(p(√p+√m)·T) energy</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="prose">
+    <p>
+      The three are best read as layers, not rivals. <strong>PRAM</strong> answers “what parallel structure does this
+      problem have?” — its uniform memory is a feature, isolating dependency depth from machine noise, and its
+      algorithms (scan, tree contraction) survive intact as <em>skeletons</em>. <strong>Dally’s model</strong> answers
+      “what will this cost on silicon?” for a single stream of instructions — even sequential code inherits a
+      Θ(n<sup>3/2</sup>) floor just for touching its data, and placement becomes a first-class knob. The
+      <strong>spatial computer</strong> asks both questions at once and adds the answer PRAM cannot give: port the
+      Θ(log n)-depth PRAM scan through the simulation theorem and it costs O(n√n·log n) energy (about n√n for a
+      work-optimal port) — re-lay the data along a Z-order curve and the same job costs Θ(n).
+      The CACM point/counterpoint frames the trade honestly: Dally wants the model to expose location because
+      the joules live there; Vishkin’s counterpoint replies that the real crisis is the <em>parallel programming
+      wall</em> — programmer-facing models must stay as simple as PRAM, with PECM-style locality pushed into
+      compilers, specialized routines, and accelerators. Both are right about their own layer: the PRAM tells you
+      what to compute in parallel; the distance-aware models tell you where the joules go.
+    </p>
+  </div>
+
+  <footer>
+    <div>
+      All costs in the simulators are computed exactly for the instances shown; Dally’s energy figures are quoted
+      from his article. Sources: S. Fortune, J. Wyllie, “Parallelism in Random Access Machines,” STOC 1978 ·
+      L. Goldschlager, “A Unified Approach to Models of Synchronous Parallel Machines” (SIMDAG), STOC 1978 ·
+      R. P. Brent, “The Parallel Evaluation of General Arithmetic Expressions,” JACM 21(2), 1974 · S. Cook,
+      C. Dwork, R. Reischuk, “Upper and Lower Time Bounds for Parallel Random Access Machines without Simultaneous
+      Writes,” SIAM J. Comput. 15(1), 1986 · W. J. Dally, “On the Model of Computation: Point — We Must Extend Our
+      Model of Computation to Account for Cost and Location,” CACM 65(9), Sept 2022, 30–32 · U. Vishkin,
+      “…Counterpoint: Parallel Programming Wall and Multicore Software Spiral: Denial Hence Crisis,” CACM 65(9),
+      32–34 · W. D. Hillis, G. L. Steele, “Data Parallel Algorithms,” CACM 29(12), 1986 (scan) · J. C. Wyllie,
+      “The Complexity of Parallel Computations,” PhD thesis, Cornell, 1979 (list ranking by pointer jumping) ·
+      L. Gianinazzi et al., “The spatial computer,” arXiv:2205.04934 · the
+      <span class="m">simplified-dally-model</span> repository README (upper-half-plane layout, ⌈√i⌉ read pricing,
+      worked example totaling 15).
+    </div>
+    <div class="cite">Companion piece: “The Spatial Computer — Interactive Tutorial” — four more simulators
+      (broadcast, Z-order scan, Cannon’s algorithm) for the spatial model.</div>
+  </footer>
+</section>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   Shared helpers (same design system as the companion tutorial)
+   ============================================================ */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function H(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  }
+  return e;
+}
+function S(tag, attrs = {}) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+const fmt = (x) => typeof x === 'number' ? x.toLocaleString('en-US') : String(x);
+/* Arrowheads are drawn as explicit triangles — SVG <marker> url(#…) references
+   break when the embedding page carries a <base> element. */
+function arrowHeadD(x, y, dx, dy, size) {
+  const a = Math.atan2(dy, dx), w = 0.45;
+  return `M ${x} ${y} L ${x - size * Math.cos(a - w)} ${y - size * Math.sin(a - w)} L ${x - size * Math.cos(a + w)} ${y - size * Math.sin(a + w)} Z`;
+}
+function lineArrow(x1, y1, x2, y2, o = {}) {
+  const { color = 'var(--copper)', width = 2, opacity = 1, head = 7 } = o;
+  const g = S('g', { opacity });
+  g.append(S('path', { d: `M ${x1} ${y1} L ${x2} ${y2}`, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }));
+  g.append(S('path', { d: arrowHeadD(x2, y2, x2 - x1, y2 - y1, head), fill: color }));
+  return g;
+}
+function arcArrow(a, b, y0, h, o = {}) {
+  const { color = 'var(--copper)', width = 2, opacity = 1, head = 7 } = o;
+  const qx = (a + b) / 2, qy = y0 - h;
+  const g = S('g', { opacity });
+  g.append(S('path', { d: `M ${a} ${y0} Q ${qx} ${qy} ${b} ${y0}`, fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }));
+  g.append(S('path', { d: arrowHeadD(b, y0, b - qx, y0 - qy, head), fill: color }));
+  return g;
+}
+function textEl(x, y, str, attrs = {}) {
+  const t = S('text', Object.assign({ x, y, 'text-anchor': 'middle' }, attrs));
+  t.textContent = str;
+  return t;
+}
+function haloAttrs() {
+  return { 'paint-order': 'stroke', stroke: 'var(--halo)', 'stroke-width': 3 };
+}
+
+/* ---------- stepper (frame player) ---------- */
+function makeStepper(cfg) {
+  let frames = [], idx = 0;
+  const prevB = H('button', { class: 'btn arrow', 'aria-label': 'Previous step' }, '◀');
+  const nextB = H('button', { class: 'btn arrow', 'aria-label': 'Next step' }, '▶');
+  const label = H('span', { class: 'step-label' });
+  const ticks = H('div', { class: 'ticks', role: 'group', 'aria-label': 'Steps' });
+  prevB.addEventListener('click', () => go(idx - 1));
+  nextB.addEventListener('click', () => go(idx + 1));
+  cfg.controlsEl.append(prevB, nextB, label, ticks);
+  if (cfg.extraControls) cfg.controlsEl.append(H('span', { class: 'spacer' }), ...cfg.extraControls);
+
+  const meterEls = {};
+  for (const m of (cfg.meters || [])) {
+    const val = H('div', { class: 'val' }, '0');
+    cfg.metersEl.append(H('div', { class: 'meter ' + (m.cls || '') },
+      H('div', { class: 'lbl' }, m.label), val, m.sub ? H('div', { class: 'sub' }, m.sub) : null));
+    meterEls[m.key] = val;
+  }
+  function go(i) { idx = Math.max(0, Math.min(frames.length - 1, i)); update(); }
+  function update() {
+    const f = frames[idx];
+    cfg.render(f, idx);
+    cfg.captionEl.innerHTML = f.caption;
+    for (const m of (cfg.meters || [])) meterEls[m.key].textContent = fmt(f[m.key] ?? 0);
+    label.textContent = `step ${idx + 1} / ${frames.length}`;
+    prevB.disabled = idx === 0;
+    nextB.disabled = idx === frames.length - 1;
+    [...ticks.children].forEach((t, k) => { t.className = 'tick' + (k < idx ? ' done' : k === idx ? ' cur' : ''); });
+  }
+  function rebuild(keepIndex) {
+    frames = cfg.build();
+    ticks.replaceChildren(...frames.map((_, k) =>
+      H('button', { class: 'tick', 'aria-label': 'Go to step ' + (k + 1), onclick: () => go(k) })));
+    idx = keepIndex ? Math.min(idx, frames.length - 1) : 0;
+    update();
+  }
+  rebuild(false);
+  return { rebuild, go, refresh: update };
+}
+const rollVals = n => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9));
+
+/* ============================================================
+   Pure frame builders (exposed on window.__pram for testing)
+   ============================================================ */
+
+/* --- PRAM tree-sum on n values (n a power of 2), n/2 processors --- */
+function buildPramSumFrames(values, outro) {
+  const n = values.length;
+  const rounds = Math.log2(n);
+  const mem = values.slice();
+  const frames = [];
+  let work = 0;
+  frames.push({
+    caption: `Shared memory holds A[0…${n - 1}]; ${n / 2} processors stand by. Each PRAM step: read a cell, read a cell, add, write a cell — <b>every access costs 1, no matter which cell</b>. Press ▶.`,
+    mem: mem.slice(), ops: [], spent: [], time: 0, work: 0, dist: '—' });
+  const spent = [];
+  for (let d = 1; d <= rounds; d++) {
+    const stride = 1 << d, half = stride >> 1;
+    const ops = [];
+    for (let i = 0; i * stride < n; i++) {
+      const dst = i * stride, src = dst + half;
+      mem[dst] += mem[src];
+      ops.push({ proc: i, a: dst, b: src, dst });
+      spent.push(src);
+      work++;
+    }
+    const far = ops[0] ? Math.abs(ops[0].b - ops[0].a) : 0;
+    frames.push({
+      caption: `<b>Step ${d}:</b> ${ops.length} processor${ops.length > 1 ? 's' : ''} in lockstep — P<sub>i</sub> reads A[${stride}·i] and A[${stride}·i+${half}], writes the sum back to A[${stride}·i]. All reads are exclusive (EREW-safe). P₀’s two operands are ${far} cell${far > 1 ? 's' : ''} apart — the model charges the same 1 step as if they were adjacent.`,
+      mem: mem.slice(), ops, spent: spent.slice(), time: d, work, dist: '—' });
+  }
+  frames.push({
+    caption: `<b>Done: Σ = ${mem[0]}</b> in A[0], after ${rounds} steps and ${work} additions — work n−1, time log₂ n, matching Brent’s bound (time-optimal for p = n/2, though cost-optimality would use p = n/log n). The distance meter never moved: PRAM has no such concept. ${outro || 'Hold that thought for §4.'}`,
+    mem: mem.slice(), ops: [], spent: spent.slice(), time: rounds, work, dist: '—', done: true });
+  return frames;
+}
+
+/* --- Conflict lab scenarios (static, value-level outcomes per variant) --- */
+const CONFLICT_MEM0 = [4, 8, 1, 7, 2, 6];
+const CONFLICT_VARIANTS = ['EREW', 'CREW', 'CRCW·Common', 'CRCW·Arbitrary', 'CRCW·Priority'];
+function buildConflictScenarios() {
+  // ops: {p, kind:'read'|'write', cell, val?}
+  // verdict per variant: {ok, note}; outcome: mem after (per variant), highlight cell
+  const V = (ok, note) => ({ ok, note });
+  const scen = [];
+  scen.push({
+    title: 'No collisions',
+    ops: [{ p: 0, kind: 'read', cell: 0 }, { p: 1, kind: 'read', cell: 2 }, { p: 2, kind: 'write', cell: 4, val: 7 }, { p: 3, kind: 'read', cell: 5 }],
+    focus: 4,
+    verdicts: {
+      'EREW': V(true, 'all cells distinct'), 'CREW': V(true, 'all cells distinct'), 'CRCW·Common': V(true, ''), 'CRCW·Arbitrary': V(true, ''), 'CRCW·Priority': V(true, '') },
+    outcome: () => { const m = CONFLICT_MEM0.slice(); m[4] = 7; return m; },
+    caption: `Four processors touch four <em>different</em> cells: P₀, P₁, P₃ read; P₂ writes 7 into c4. Every variant accepts this — exclusivity only constrains access to the <em>same</em> cell in the same step.`,
+  });
+  scen.push({
+    title: 'Read + write, same cell',
+    ops: [{ p: 0, kind: 'read', cell: 2 }, { p: 1, kind: 'write', cell: 2, val: 5 }],
+    focus: 2,
+    verdicts: {
+      'EREW': V(true, 'one reader, one writer'), 'CREW': V(true, ''), 'CRCW·Common': V(true, ''), 'CRCW·Arbitrary': V(true, ''), 'CRCW·Priority': V(true, '') },
+    outcome: () => { const m = CONFLICT_MEM0.slice(); m[2] = 5; return m; },
+    caption: `P₀ reads c2 while P₁ writes 5 into it. PRAM steps are phased: <b>all reads complete before any write lands</b>, so P₀ receives the <em>old</em> value ${CONFLICT_MEM0[2]}, then c2 becomes 5. One reader + one writer is exclusive access in each phase, so even EREW accepts it (some stricter textbook formulations serialize this case).`,
+  });
+  scen.push({
+    title: 'Concurrent read',
+    ops: [{ p: 0, kind: 'read', cell: 1 }, { p: 1, kind: 'read', cell: 1 }, { p: 3, kind: 'read', cell: 1 }, { p: 2, kind: 'write', cell: 5, val: 4 }],
+    focus: 1,
+    verdicts: {
+      'EREW': V(false, '3 readers on c1'), 'CREW': V(true, 'concurrent read allowed'), 'CRCW·Common': V(true, ''), 'CRCW·Arbitrary': V(true, ''), 'CRCW·Priority': V(true, '') },
+    outcome: () => { const m = CONFLICT_MEM0.slice(); m[5] = 4; return m; },
+    caption: `P₀, P₁, P₃ all read c1 in the same step. <b>EREW rejects this program</b> — it must broadcast the value through a copy tree instead, spending O(log p) steps. Every C<b>R</b>… variant reads it directly in 1 step. (P₂’s lone write to c5 bothers nobody.)`,
+  });
+  scen.push({
+    title: 'Concurrent write, same value',
+    ops: [{ p: 0, kind: 'write', cell: 3, val: 7 }, { p: 1, kind: 'write', cell: 3, val: 7 }, { p: 2, kind: 'write', cell: 3, val: 7 }],
+    focus: 3,
+    verdicts: {
+      'EREW': V(false, '3 writers on c3'), 'CREW': V(false, 'writes must be exclusive'), 'CRCW·Common': V(true, 'writers agree: 7'), 'CRCW·Arbitrary': V(true, ''), 'CRCW·Priority': V(true, '') },
+    outcome: () => { const m = CONFLICT_MEM0.slice(); m[3] = 7; return m; },
+    caption: `Three processors write <em>the same</em> 7 into c3 — the idiom behind O(1) CRCW tricks like n-way OR: every processor that has something to report writes the identical flag. Common-CRCW blesses it because the writers agree; EREW and CREW reject any write collision.`,
+  });
+  scen.push({
+    title: 'Concurrent write, different values',
+    ops: [{ p: 0, kind: 'write', cell: 3, val: 3 }, { p: 2, kind: 'write', cell: 3, val: 9 }, { p: 3, kind: 'read', cell: 0 }],
+    focus: 3,
+    verdicts: {
+      'EREW': V(false, 'write collision'), 'CREW': V(false, 'write collision'),
+      'CRCW·Common': V(false, 'writers disagree (3 ≠ 9) — program is illegal'),
+      'CRCW·Arbitrary': V(true, 'one unspecified writer wins'), 'CRCW·Priority': V(true, 'lowest index wins: P₀') },
+    outcome: (variant) => {
+      const m = CONFLICT_MEM0.slice();
+      if (variant === 'CRCW·Arbitrary') m[3] = 9;      // one possible execution
+      else if (variant === 'CRCW·Priority') m[3] = 3;  // P0 < P2
+      return m;
+    },
+    caption: `P₀ writes 3 and P₂ writes 9 into c3 simultaneously. Now the rulebooks split: <b>Common</b> declares the program illegal (writers must agree); <b>Arbitrary</b> lets one unspecified writer win — an adversary picks, your algorithm must be correct either way (shown: 9); <b>Priority</b> resolves deterministically to the lowest-numbered processor — P₀’s 3.`,
+  });
+  return scen;
+}
+
+/* --- Hillis–Steele inclusive scan, n = 8, one processor per element --- */
+function buildHSFrames(values) {
+  const n = values.length;
+  const frames = [];
+  let x = values.slice();
+  let work = 0, time = 0;
+  frames.push({ x: x.slice(), reads: [], active: [], time, work, caption:
+    `<b>${n} values, ${n} processors — one per element.</b> Goal: inclusive prefix sums. In round k = 1, 2, …, every element adds the value 2<sup>k−1</sup> positions to its left, all at once. Press ▶.` });
+  for (let d = 1; d < n; d *= 2) {
+    const reads = [], active = [];
+    for (let i = d; i < n; i++) { reads.push([i - d, i]); active.push(i); }
+    frames.push({ x: x.slice(), reads, active, time, work, caption:
+      `<b>Round ${time + 1} — read:</b> the ${n - d} elements i ≥ ${d} read x[i−${d}] (arcs). All reads observe the <em>old</em> array: a PRAM round completes every read before any write lands, so no double-buffering is needed. The longest arc reaches ${d} cell${d > 1 ? 's' : ''} — unit cost regardless.` });
+    const nx = x.slice();
+    for (let i = d; i < n; i++) nx[i] = x[i] + x[i - d];
+    x = nx; work += n - d; time += 1;
+    frames.push({ x: x.slice(), reads: [], active, time, work, caption:
+      `<b>Round ${time} — write:</b> ${n - d} sums land simultaneously. Elements 0…${d - 1} (grey) hold their final prefixes already. Work so far: ${work} additions.` });
+  }
+  const ref = [];
+  let run = 0;
+  for (const v of values) { run += v; ref.push(run); }
+  const ok = ref.every((v, i) => v === x[i]);
+  frames.push({ x: x.slice(), reads: [], active: [], time, work, done: true, ok, caption:
+    `<b>Done in ${time} rounds.</b> ${ok ? '<span class="ok">✓ matches a sequential prefix sum.</span>' : '<span class="bad">✗ mismatch — should never happen.</span>'} Work ${work} vs the sequential ${n - 1}: Hillis–Steele spends Θ(n log n) work to buy Θ(log n) depth. And its round-k reads stride 2<sup>k</sup> cells — under §4’s pricing, precisely the reads that cost the most.` });
+  return frames;
+}
+
+/* --- Pointer jumping list ranking; chain = node ids in list order --- */
+function buildJumpFrames(chain) {
+  const n = chain.length;
+  const next0 = Array(n).fill(-1);
+  for (let k = 0; k < n - 1; k++) next0[chain[k]] = chain[k + 1];
+  let next = next0.slice();
+  let d = next0.map(nx => nx === -1 ? 0 : 1);
+  const frames = [];
+  let time = 0, work = 0;
+  frames.push({ next: next.slice(), d: d.slice(), jumped: [], time, work, caption:
+    `<b>A linked list scattered across memory.</b> Cells 0…${n - 1} are in memory order; arcs show <span class="m">next</span> pointers — the list actually runs ${chain.join(' → ')}. Init: d = 1 per node, 0 at the tail. Goal: every node’s distance to the tail, i.e. its rank from the end. Press ▶.` });
+  const rounds = Math.ceil(Math.log2(n));
+  for (let r = 1; r <= rounds; r++) {
+    const oldNext = next.slice(), oldD = d.slice();
+    const jumped = [];
+    for (let i = 0; i < n; i++) {
+      if (oldNext[i] !== -1) {
+        d[i] = oldD[i] + oldD[oldNext[i]];
+        next[i] = oldNext[oldNext[i]];
+        jumped.push(i);
+      }
+    }
+    time += 1; work += jumped.length;
+    frames.push({ next: next.slice(), d: d.slice(), jumped, time, work, caption:
+      `<b>Round ${r}:</b> all ${jumped.length} nodes with a live pointer at once run <span class="m">d[i] += d[next[i]]; next[i] = next[next[i]]</span> — read the far cell, absorb its count, leapfrog it. Every chain just halved${r === rounds ? '; every pointer now reaches the tail or nil' : ''}. Each of those dereferences landed wherever the pointer aimed — unit cost here, Manhattan distance anywhere physical.` });
+  }
+  const ok = chain.every((id, k) => d[id] === n - 1 - k);
+  frames.push({ next: next.slice(), d: d.slice(), jumped: [], time, work, done: true, ok, caption:
+    `<b>Done in ${time} = ⌈log₂ ${n}⌉ rounds</b> (vs ${n - 1} sequential pointer-chases). ${ok ? '<span class="ok">✓ every d equals the node’s distance from the tail.</span>' : '<span class="bad">✗ mismatch — should never happen.</span>'} Work ${work} — again work traded for depth. List ranking is the seed of Euler tours and tree contraction; all of them inherit this reliance on cheap scattered reads.` });
+  return frames;
+}
+
+/* --- CRCW-Common max, n = 6, one processor per ordered pair --- */
+function buildMaxFrames(values) {
+  const n = values.length;
+  const frames = [];
+  frames.push({ values: values.slice(), loser: Array(n).fill(0), writers: [], result: null, winner: null, time: 0, procs: 0, caption:
+    `<b>${n} values, ${n * (n - 1)} processors</b> — one per ordered pair (i, j). A “loser” flag per value starts at 0. Press ▶.` });
+  const loser = Array(n).fill(0);
+  const writers = Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    if (i !== j && values[i] < values[j]) { loser[i] = 1; writers[i]++; }
+  }
+  frames.push({ values: values.slice(), loser: loser.slice(), writers: writers.slice(), result: null, winner: null, time: 1, procs: n * (n - 1), caption:
+    `<b>Round 1:</b> every P(i,j) with a[i] &lt; a[j] writes <b>1</b> into loser[i] — all ${n * (n - 1)} comparisons in one round. Check the ×counts: up to ${Math.max(...writers)} processors hit the <em>same flag</em> simultaneously, legal under Common because they all write the same value (the conflict lab’s scenario 4, weaponized). That fan-in is free here and ruinous in silicon.` });
+  const winner = loser.indexOf(0);
+  frames.push({ values: values.slice(), loser: loser.slice(), writers: [], result: values[winner], winner, time: 2, procs: n * (n - 1), caption:
+    `<b>Round 2:</b> exactly one flag survived at 0 — index ${winner}. Its processor writes a[${winner}] = <b>${values[winner]}</b> into MAX. <b>Two rounds, any n.</b>` });
+  const ok = values[winner] === Math.max(...values);
+  frames.push({ values: values.slice(), loser: loser.slice(), writers: [], result: values[winner], winner, time: 2, procs: n * (n - 1), done: true, ok, caption:
+    `${ok ? '<span class="ok">✓ verified: it is the maximum.</span>' : '<span class="bad">✗ mismatch — should never happen.</span>'} The price of O(1): Θ(n²) work and hardware, versus ⌈log₂ n⌉ rounds with n processors on an EREW tree — and on CREW/EREW machines, Ω(log n) is a theorem, not a failure of imagination. When people call the CRCW PRAM “too strong,” this algorithm is exhibit A.` });
+  return frames;
+}
+
+/* --- Dally half-plane geometry: cell i (1-based) -> {x, y, k} --- */
+function dallyCell(i) {
+  const k = Math.ceil(Math.sqrt(i));
+  const start = (k - 1) * (k - 1) + 1;
+  const off = i - start;
+  const x = (k % 2 === 1) ? -(k - 1) + off : (k - 1) - off;
+  const y = k - Math.abs(x);
+  return { x, y, k };
+}
+const readCost = i => Math.ceil(Math.sqrt(i));
+
+/* --- Dally worked example: myfunc(a..e) = a*b + c*d + e --- */
+const DALLY_PLACEMENTS = {
+  compact: { label: 'README placement: a…e → cells 1…5', cells: { a: 1, b: 2, c: 3, d: 4, e: 5 } },
+  far: { label: 'inputs far: a…e → cells 21…25', cells: { a: 21, b: 22, c: 23, d: 24, e: 25 } },
+};
+function buildDallyCallFrames(placementKey) {
+  const P = DALLY_PLACEMENTS[placementKey].cells;
+  const vals = { a: 2, b: 3, c: 4, d: 5, e: 6 };
+  const instrs = [
+    { text: `mul 1,${P.a},${P.b}`, dest: 1, srcs: [P.a, P.b], calc: (m) => m[P.a].v * m[P.b].v, out: 't1' },
+    { text: `mul 2,${P.c},${P.d}`, dest: 2, srcs: [P.c, P.d], calc: (m) => m[P.c].v * m[P.d].v, out: 't2' },
+    { text: `add 1,1,2`, dest: 1, srcs: [1, 2], calc: (m) => m[1].v + m[2].v, out: 's' },
+    { text: `add 1,1,${P.e}`, dest: 1, srcs: [1, P.e], calc: (m) => m[1].v + m[P.e].v, out: 'r' },
+  ];
+  const listing = [
+    `# inputs: a=${vals.a} b=${vals.b} c=${vals.c}`,
+    `#         d=${vals.d} e=${vals.e}`,
+    ...instrs.map(x => x.text),
+    `ret 1`,
+  ];
+  // memory: cell -> {label, v, kind:'input'|'temp'}
+  const mem = {};
+  for (const [name, cell] of Object.entries(P)) mem[cell] = { label: name, v: vals[name], kind: 'input' };
+  const frames = [];
+  let cost = 0;
+  const snapMem = () => JSON.parse(JSON.stringify(mem));
+  frames.push({
+    caption: `<b>The caller has placed the five input bytes</b> (${DALLY_PLACEMENTS[placementKey].label}). Cell i sits at Manhattan distance ⌈√i⌉ from the core — shells hold 1, 3, 5, 7, … cells. The program is fixed; only geography will change the bill. (The listing shows the README’s IR in uniform three-address form.) Press ▶.`,
+    mem: snapMem(), reads: [], write: null, line: -1, cost: 0, instr: 0, listing });
+  instrs.forEach((ins, i) => {
+    const reads = ins.srcs.map(c => ({ cell: c, cost: readCost(c), label: mem[c].label, value: mem[c].v }));
+    const value = ins.calc(mem);
+    const stepCost = reads.reduce((s, r) => s + r.cost, 0);
+    cost += stepCost;
+    const overwritesRead = ins.srcs.includes(ins.dest);
+    mem[ins.dest] = { label: ins.out, v: value, kind: 'temp' };
+    frames.push({
+      caption: `<b>${ins.text}</b> — read ${reads.map(r => `<b>${r.label}</b>@${r.cell} (cost ${r.cost})`).join(' and ')}; ${ins.text.startsWith('mul') ? 'multiply' : 'add'} (free); write ${ins.out}=${value} → cell ${ins.dest} (free${overwritesRead ? ', overwriting the operand just read' : ''}). Step cost <b>${stepCost}</b>.`,
+      mem: snapMem(), reads, write: { cell: ins.dest, label: ins.out, value }, line: 2 + i, cost, instr: i + 1, listing });
+  });
+  cost += 1;
+  frames.push({
+    caption: `<b>ret 1</b> — the caller reads the result r=${mem[1].v} at its agreed output address, cell 1: cost 1. <b>Total: ${cost}</b>${placementKey === 'compact' ? ' — exactly the README’s worked total of 15.' : ' — double the compact placement’s 15, for the same five instructions. PRAM cannot see the difference.'}`,
+    mem: snapMem(), reads: [{ cell: 1, cost: 1, label: mem[1].label, value: mem[1].v }], write: null, line: 6, cost, instr: instrs.length + 1, listing, done: true });
+  return frames;
+}
+
+/* --- Dally sequential sum of 16 values at cells 1..16 --- */
+function buildDallySumFrames(values) {
+  const n = values.length;               // 16
+  const frames = [];
+  const mem = values.slice();            // mem[i-1] = value at cell i; cell 1 is the accumulator
+  let cost = 0, instr = 0;
+  frames.push({
+    caption: `The 16 values live at cells 1…16 (shells at distance 1, 2, 3, 4). The core folds them into cell 1 with 15 sequential <span class="m">add 1,1,k</span> instructions — each reads the accumulator (cost 1) and one input (cost ⌈√k⌉). Press ▶.`,
+    acc: mem[0], cost: 0, instr: 0, group: null, memNow: mem.slice() });
+  const groups = [
+    { cells: [2, 3, 4], shell: 2 },
+    { cells: [5, 6, 7, 8, 9], shell: 3 },
+    { cells: [10, 11, 12, 13, 14, 15, 16], shell: 4 },
+  ];
+  for (const g of groups) {
+    let gCost = 0;
+    for (const c of g.cells) { mem[0] += mem[c - 1]; gCost += 1 + readCost(c); instr++; }
+    cost += gCost;
+    frames.push({
+      caption: `<b>Fold shell ${g.shell}</b> (cells ${g.cells[0]}…${g.cells[g.cells.length - 1]}): ${g.cells.length} adds, each paying 1 for the accumulator plus ${g.shell} for the input — ${g.cells.length}×(1+${g.shell}) = <b>${gCost}</b>. Distance is doing all the damage: the shells get cheaper per byte <em>never</em>, only bigger.`,
+      acc: mem[0], cost, instr, group: g, memNow: mem.slice() });
+  }
+  cost += 1;
+  frames.push({
+    caption: `<b>ret 1</b>: read the total ${mem[0]} out of cell 1 (+1). <b>Total cost ${cost}</b> for n=16 — and the input-reading part alone (49) is unavoidable: only d² cells fit within distance d, so touching n values costs Θ(n<sup>3/2</sup>) on any schedule.`,
+    acc: mem[0], cost, instr, group: null, memNow: mem.slice(), done: true });
+  return frames;
+}
+
+/* --- Spatial computer: reduce 16 values on a 4x4 grid to p(0,0) --- */
+function buildSpatialReduceFrames(values) {
+  // values row-major on 4x4; round 1: within each 2x2 quadrant into its top-left; round 2: corners -> (0,0)
+  const at = (r, c) => values[r * 4 + c];
+  const frames = [];
+  let energy = 0;
+  frames.push({
+    caption: `16 values, one per processor on a 4×4 subgrid. A reduce runs the recursive broadcast pattern in reverse: gather within quadrants, then across them. Press ▶.`,
+    energy: 0, rounds: 0, vals: values.slice(), badges: [], arrows: [] });
+  // round 1
+  const corners = [[0, 0], [0, 2], [2, 0], [2, 2]];
+  const arrows1 = [], badges1 = [];
+  let qsums = [];
+  for (const [R, C] of corners) {
+    let s = 0;
+    for (const [dr, dc] of [[0, 0], [0, 1], [1, 0], [1, 1]]) s += at(R + dr, C + dc);
+    qsums.push(s);
+    badges1.push({ cell: [R, C], text: 'Σ' + s });
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1]]) {
+      arrows1.push({ from: [R + dr, C + dc], to: [R, C] });
+      energy += dr + dc;
+    }
+  }
+  frames.push({
+    caption: `<b>Round 1:</b> inside each 2×2 quadrant, three processors send their value to the quadrant’s top-left corner (distances 1, 1, 2 → 4 energy per quadrant, ×4 = <b>16</b>). Four partial sums appear.`,
+    energy, rounds: 1, vals: values.slice(), badges: badges1, arrows: arrows1 });
+  // round 2
+  const arrows2 = [], badges2 = [];
+  let total = qsums[0];
+  const d2 = [[0, 2, 2], [2, 0, 2], [2, 2, 4]];
+  for (let i = 1; i < 4; i++) total += qsums[i];
+  for (const [r, c, cost] of d2) { arrows2.push({ from: [r, c], to: [0, 0] }); energy += cost; }
+  badges2.push({ cell: [0, 0], text: 'Σ' + total });
+  frames.push({
+    caption: `<b>Round 2:</b> the three quadrant corners send their partials to p(0,0) — distances 2, 2, 4 → <b>+8</b>. Total <b>Σ = ${total}</b> lands in the corner after <b>24 energy</b> and <b>2 rounds</b> (depth 2). Same Θ(log n) depth as PRAM — but here every hop’s length was priced, and the quadrant tree kept them all short.`,
+    energy, rounds: 2, vals: values.slice(), badges: badges2, arrows: arrows2, done: true });
+  return frames;
+}
+
+/* ============================================================
+   Hero strip: three mini machine pictures
+   ============================================================ */
+(function hero() {
+  const mount = document.getElementById('hero-strip');
+  // PRAM: shared memory bar + procs
+  const svg1 = S('svg', { viewBox: '0 0 150 74', width: 150, height: 74 });
+  svg1.append(S('rect', { x: 10, y: 8, width: 130, height: 16, rx: 4, fill: 'var(--panel-2)', stroke: 'var(--line)' }));
+  for (let i = 0; i < 4; i++) {
+    const x = 25 + i * 34;
+    svg1.append(S('circle', { cx: x, cy: 56, r: 9, fill: 'var(--teal-soft)', stroke: 'var(--teal)' }));
+    svg1.append(S('line', { x1: x, y1: 47, x2: x, y2: 26, stroke: 'var(--ink-3)', 'stroke-width': 1.4 }));
+  }
+  // Dally: core + pyramid
+  const svg2 = S('svg', { viewBox: '0 0 150 74', width: 150, height: 74 });
+  for (let i = 1; i <= 16; i++) {
+    const { x, y } = dallyCell(i);
+    svg2.append(S('rect', { x: 71 + x * 15 - 4.5, y: 60 - y * 13 - 4.5, width: 9, height: 9, rx: 2,
+      fill: 'var(--copper-soft)', stroke: 'var(--copper)', 'stroke-width': 0.8 }));
+  }
+  svg2.append(S('circle', { cx: 71, cy: 63, r: 6, fill: 'var(--copper)' }));
+  // Spatial: grid with a route
+  const svg3 = S('svg', { viewBox: '0 0 150 74', width: 150, height: 74 });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+    svg3.append(S('rect', { x: 11 + c * 16.5, y: 6 + r * 16.5, width: 12, height: 12, rx: 3, fill: 'var(--panel)', stroke: 'var(--line)' }));
+  }
+  svg3.append(S('path', { d: 'M 34 45 L 100 45 L 100 12', fill: 'none', stroke: 'var(--copper)', 'stroke-width': 1.8 }));
+  svg3.append(S('circle', { cx: 34, cy: 45, r: 2.6, fill: 'var(--copper)' }));
+  const card = (svg, lbl) => H('div', { class: 'hero-card' }, svg, H('div', { class: 'hlbl' }, lbl));
+  mount.append(card(svg1, 'PRAM · uniform'), card(svg2, 'Dally · ⌈√i⌉'), card(svg3, 'Spatial · |Δx|+|Δy|'));
+})();
+
+/* ============================================================
+   PRAM sum renderer factory (used by SIM 01 and the capstone tab)
+   ============================================================ */
+function mountPramSum(ids, values0, opts = {}) {
+  let values = values0.slice();
+  const CW = 40, CG = 4, PAD = 12, MEMY = 26, PROCY = 118;
+  const n = 16, W = PAD * 2 + n * CW + (n - 1) * CG, HGT = 170;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT, class: 'wide' });
+  const cellsL = S('g'), arrowsL = S('g'), procsL = S('g'), textL = S('g');
+  svg.append(cellsL, arrowsL, procsL, textL);
+  const cx = i => PAD + i * (CW + CG) + CW / 2;
+  document.getElementById(ids.canvas).append(svg);
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById(ids.controls),
+    captionEl: document.getElementById(ids.caption),
+    metersEl: document.getElementById(ids.meters),
+    meters: [
+      { key: 'time', label: 'Time', cls: '', sub: 'PRAM steps' },
+      { key: 'work', label: 'Work', cls: '', sub: 'total ops' },
+      { key: 'dist', label: 'Distance paid', cls: 'energy', sub: 'not modeled' }],
+    build: () => buildPramSumFrames(values, opts.outro),
+    render: (f) => {
+      cellsL.replaceChildren(); arrowsL.replaceChildren(); procsL.replaceChildren(); textL.replaceChildren();
+      // memory row
+      for (let i = 0; i < n; i++) {
+        const spent = f.spent.includes(i);
+        const isDst = f.ops.some(o => o.dst === i);
+        cellsL.append(S('rect', { x: cx(i) - CW / 2, y: MEMY, width: CW, height: 30, rx: 6,
+          fill: isDst ? 'var(--copper-soft)' : 'var(--panel)', stroke: isDst ? 'var(--copper)' : 'var(--line)',
+          opacity: spent && !isDst ? 0.45 : 1 }));
+        textL.append(textEl(cx(i), MEMY + 20, String(f.mem[i]), {
+          fill: spent && !isDst ? 'var(--ink-3)' : 'var(--ink)', 'font-family': 'var(--mono)',
+          'font-size': 13, 'font-weight': 600 }));
+        textL.append(textEl(cx(i), MEMY - 6, 'A' + i, { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 8.5 }));
+      }
+      // processors
+      const activeProcs = new Set(f.ops.map(o => o.proc));
+      for (let pIdx = 0; pIdx < 8; pIdx++) {
+        const px = PAD + 20 + pIdx * ((W - PAD * 2 - 40) / 7);
+        const on = activeProcs.has(pIdx);
+        procsL.append(S('circle', { cx: px, cy: PROCY, r: 13, fill: on ? 'var(--teal-soft)' : 'var(--panel)',
+          stroke: on ? 'var(--teal)' : 'var(--line)', 'stroke-width': on ? 1.8 : 1 }));
+        textL.append(textEl(px, PROCY + 4, 'P' + pIdx, { fill: on ? 'var(--teal-text)' : 'var(--ink-3)',
+          'font-family': 'var(--mono)', 'font-size': 10, 'font-weight': 700 }));
+        const op = f.ops.find(o => o.proc === pIdx);
+        if (op) {
+          arrowsL.append(lineArrow(cx(op.a), MEMY + 32, px - 4, PROCY - 15, { color: 'var(--teal)', width: 1.5, opacity: 0.75, head: 6 }));
+          arrowsL.append(lineArrow(cx(op.b), MEMY + 32, px + 1, PROCY - 15, { color: 'var(--teal)', width: 1.5, opacity: 0.75, head: 6 }));
+          arrowsL.append(lineArrow(px + 7, PROCY - 15, cx(op.dst) + 8, MEMY + 34, { width: 1.9, head: 7 }));
+        }
+      }
+      if (f.done) {
+        textL.append(textEl(cx(0), MEMY + 48, '★', { fill: 'var(--good)', 'font-size': 13 }));
+      }
+    },
+    extraControls: opts.noReroll ? undefined : (() => {
+      const reroll = H('button', { class: 'btn' }, '⟳ new values');
+      reroll.addEventListener('click', () => { values = rollVals(16); api.stepper.rebuild(true); });
+      return [reroll];
+    })(),
+  });
+  const api = { stepper, setValues(v) { values = v.slice(); stepper.rebuild(true); } };
+  return api;
+}
+const sim01 = mountPramSum({ canvas: 'pram-canvas', controls: 'pram-controls', caption: 'pram-caption', meters: 'pram-meters' }, rollVals(16));
+
+/* ============================================================
+   SIM 02 — conflict lab
+   ============================================================ */
+(function simConflict() {
+  const scenarios = buildConflictScenarios();
+  let variant = 'CREW';
+  const NCELL = 6, CW = 52, CG = 8, PAD = 14, MEMY = 24, PROCY = 128;
+  const W = PAD * 2 + NCELL * CW + (NCELL - 1) * CG, HGT = 178;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT });
+  const gl = { cells: S('g'), arrows: S('g'), procs: S('g'), text: S('g'), stamp: S('g') };
+  svg.append(gl.cells, gl.arrows, gl.procs, gl.text, gl.stamp);
+  const cx = i => PAD + i * (CW + CG) + CW / 2;
+  document.getElementById('conflict-canvas').append(svg);
+  const chipsEl = document.getElementById('conflict-chips');
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('conflict-controls'),
+    captionEl: document.getElementById('conflict-caption'),
+    metersEl: H('div'),   // no meters for this sim
+    meters: [],
+    build: () => scenarios.map(s => ({ ...s, caption: s.caption })),
+    render: (f) => {
+      const verdict = f.verdicts[variant];
+      const memAfter = verdict.ok ? f.outcome(variant) : CONFLICT_MEM0.slice();
+      // chips (preserve keyboard focus across re-render)
+      const focusedV = chipsEl.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+      chipsEl.replaceChildren(...CONFLICT_VARIANTS.map(v => {
+        const vd = f.verdicts[v];
+        const chip = H('button', {
+          class: `vchip ${vd.ok ? 'ok' : 'no'}${v === variant ? ' sel' : ''}`,
+          title: vd.note || (vd.ok ? 'legal' : 'illegal'),
+          onclick: () => { variant = v; stepper.refresh(); },
+          'aria-pressed': String(v === variant),
+          'data-v': v,
+        }, `${vd.ok ? '✓' : '✗'} ${v}`);
+        return chip;
+      }));
+      if (focusedV) {
+        const back = [...chipsEl.children].find(c => c.dataset.v === focusedV);
+        if (back) back.focus();
+      }
+      // cells
+      gl.cells.replaceChildren(); gl.arrows.replaceChildren(); gl.procs.replaceChildren(); gl.text.replaceChildren(); gl.stamp.replaceChildren();
+      for (let i = 0; i < NCELL; i++) {
+        const isFocus = i === f.focus;
+        gl.cells.append(S('rect', { x: cx(i) - CW / 2, y: MEMY, width: CW, height: 34, rx: 7,
+          fill: isFocus ? (verdict.ok ? 'var(--good-soft)' : 'var(--bad-soft)') : 'var(--panel)',
+          stroke: isFocus ? (verdict.ok ? 'var(--good)' : 'var(--bad)') : 'var(--line)',
+          'stroke-width': isFocus ? 1.8 : 1 }));
+        gl.text.append(textEl(cx(i), MEMY + 22, String(memAfter[i]), {
+          fill: 'var(--ink)', 'font-family': 'var(--mono)', 'font-size': 14, 'font-weight': 600 }));
+        gl.text.append(textEl(cx(i), MEMY - 6, 'c' + i, { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9 }));
+      }
+      // processors & arrows
+      const procX = p => PAD + 30 + p * ((W - PAD * 2 - 60) / 3);
+      for (let p = 0; p < 4; p++) {
+        const op = f.ops.find(o => o.p === p);
+        gl.procs.append(S('circle', { cx: procX(p), cy: PROCY, r: 14, fill: op ? 'var(--teal-soft)' : 'var(--panel)',
+          stroke: op ? 'var(--teal)' : 'var(--line)', 'stroke-width': op ? 1.8 : 1 }));
+        gl.text.append(textEl(procX(p), PROCY + 4, 'P' + p, { fill: op ? 'var(--teal-text)' : 'var(--ink-3)',
+          'font-family': 'var(--mono)', 'font-size': 10.5, 'font-weight': 700 }));
+        if (op) {
+          if (op.kind === 'read') {
+            gl.arrows.append(lineArrow(cx(op.cell), MEMY + 36, procX(p), PROCY - 16, { color: 'var(--teal)', width: 1.7, opacity: 0.8, head: 6.5 }));
+          } else {
+            gl.arrows.append(lineArrow(procX(p), PROCY - 16, cx(op.cell), MEMY + 38, { width: 2, head: 7 }));
+            gl.text.append(textEl((procX(p) + cx(op.cell)) / 2 + 10, (PROCY - 16 + MEMY + 38) / 2, String(op.val),
+              Object.assign({ fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 11.5, 'font-weight': 700 }, haloAttrs())));
+          }
+        }
+      }
+      // verdict stamp near focus cell
+      gl.stamp.append(textEl(cx(f.focus), MEMY + 52, verdict.ok ? '✓ legal under ' + variant : '✗ illegal under ' + variant,
+        Object.assign({ fill: verdict.ok ? 'var(--good)' : 'var(--bad)', 'font-family': 'var(--sans)', 'font-size': 11.5, 'font-weight': 700 }, haloAttrs())));
+    },
+  });
+})();
+
+/* ============================================================
+   SIM 03 — Hillis–Steele scan
+   ============================================================ */
+(function simHS() {
+  let values = rollVals(8);
+  const n = 8, CW = 52, CG = 12, PAD = 26;
+  const W = PAD * 2 + n * CW + (n - 1) * CG, HGT = 196, CY = 136;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT, class: 'wide' });
+  const gl = { cells: S('g'), arcs: S('g'), text: S('g') };
+  svg.append(gl.cells, gl.arcs, gl.text);
+  const cx = i => PAD + i * (CW + CG) + CW / 2;
+  document.getElementById('hs-canvas').append(svg);
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('hs-controls'),
+    captionEl: document.getElementById('hs-caption'),
+    metersEl: document.getElementById('hs-meters'),
+    meters: [
+      { key: 'time', label: 'Time', cls: '', sub: 'PRAM rounds' },
+      { key: 'work', label: 'Work', cls: '', sub: 'additions' }],
+    build: () => buildHSFrames(values),
+    render: (f) => {
+      gl.cells.replaceChildren(); gl.arcs.replaceChildren(); gl.text.replaceChildren();
+      for (let i = 0; i < n; i++) {
+        const idle = f.active.length && !f.active.includes(i);
+        gl.cells.append(S('rect', { x: cx(i) - CW / 2, y: CY - 22, width: CW, height: 44, rx: 7,
+          fill: f.done ? 'var(--good-soft)' : idle ? 'var(--panel-2)' : 'var(--teal-soft)',
+          stroke: f.done ? 'var(--good)' : idle ? 'var(--line)' : 'var(--teal)', 'stroke-width': 1.2 }));
+        gl.text.append(textEl(cx(i), CY + 6, String(f.x[i]), {
+          fill: f.done ? 'var(--good)' : idle ? 'var(--ink-3)' : 'var(--ink)',
+          'font-family': 'var(--mono)', 'font-size': 15, 'font-weight': 650 }));
+        gl.text.append(textEl(cx(i), CY + 38, 'x[' + i + ']', { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9.5 }));
+      }
+      for (const [from, to] of f.reads) {
+        const a = cx(from), b = cx(to), h = 20 + (to - from) * 11;
+        gl.arcs.append(arcArrow(a, b, CY - 26, h, { width: 1.8, opacity: 0.85, head: 6.5 }));
+      }
+    },
+    extraControls: (() => {
+      const reroll = H('button', { class: 'btn' }, '⟳ new values');
+      reroll.addEventListener('click', () => { values = rollVals(8); hsApi.rebuild(true); });
+      return [reroll];
+    })(),
+  });
+  const hsApi = stepper;
+})();
+
+/* ============================================================
+   SIM 04 — pointer jumping
+   ============================================================ */
+(function simJump() {
+  let chain = [3, 6, 0, 5, 2, 7, 4, 1];
+  const n = 8, CW = 52, CG = 12, PAD = 26;
+  const W = PAD * 2 + n * CW + (n - 1) * CG, HGT = 212, CY = 148;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT, class: 'wide' });
+  const gl = { cells: S('g'), arcs: S('g'), badges: S('g'), text: S('g') };
+  svg.append(gl.cells, gl.arcs, gl.badges, gl.text);
+  const cx = i => PAD + i * (CW + CG) + CW / 2;
+  document.getElementById('jump-canvas').append(svg);
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('jump-controls'),
+    captionEl: document.getElementById('jump-caption'),
+    metersEl: document.getElementById('jump-meters'),
+    meters: [
+      { key: 'time', label: 'Time', cls: '', sub: 'PRAM rounds' },
+      { key: 'work', label: 'Work', cls: '', sub: 'jump ops' }],
+    build: () => buildJumpFrames(chain),
+    render: (f) => {
+      gl.cells.replaceChildren(); gl.arcs.replaceChildren(); gl.badges.replaceChildren(); gl.text.replaceChildren();
+      for (let i = 0; i < n; i++) {
+        gl.cells.append(S('rect', { x: cx(i) - CW / 2, y: CY - 22, width: CW, height: 44, rx: 7,
+          fill: 'var(--panel)', stroke: 'var(--line)', 'stroke-width': 1.2 }));
+        gl.text.append(textEl(cx(i), CY - 4, String(i), { fill: 'var(--ink)', 'font-family': 'var(--mono)', 'font-size': 13, 'font-weight': 650 }));
+        gl.text.append(textEl(cx(i), CY + 38, 'cell ' + i, { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9.5 }));
+        // next arcs
+        if (f.next[i] !== -1) {
+          const a = cx(i), b = cx(f.next[i]);
+          const span = Math.abs(f.next[i] - i), h = 16 + span * 11;
+          const hot = f.jumped.includes(i);
+          gl.arcs.append(arcArrow(a, b, CY - 26, h, { width: hot ? 2.2 : 1.4, opacity: hot ? 0.95 : 0.4, head: hot ? 7 : 5.5 }));
+        } else {
+          gl.text.append(textEl(cx(i), CY - 36, '∅', Object.assign({ fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 12 }, haloAttrs())));
+        }
+        // d badge
+        const bw = 32, bh = 17, bx = cx(i) - bw / 2, by = CY + 4;
+        gl.badges.append(S('rect', { x: bx, y: by, width: bw, height: bh, rx: bh / 2,
+          fill: f.done ? 'var(--good)' : 'var(--badge-teal)', opacity: 0.95 }));
+        gl.text.append(textEl(cx(i), by + 12.5, 'd=' + f.d[i], { fill: 'var(--badge-text)', 'font-family': 'var(--mono)', 'font-size': 10, 'font-weight': 700 }));
+      }
+    },
+    extraControls: (() => {
+      const reroll = H('button', { class: 'btn' }, '⟳ new list order');
+      reroll.addEventListener('click', () => {
+        chain = [0, 1, 2, 3, 4, 5, 6, 7];
+        for (let i = chain.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chain[i], chain[j]] = [chain[j], chain[i]];
+        }
+        jumpApi.rebuild(false);
+      });
+      return [reroll];
+    })(),
+  });
+  const jumpApi = stepper;
+})();
+
+/* ============================================================
+   SIM 05 — CRCW-Common max
+   ============================================================ */
+(function simMax() {
+  function rollDistinct() {
+    const s = new Set();
+    while (s.size < 6) s.add(10 + Math.floor(Math.random() * 90));
+    return [...s];
+  }
+  let values = rollDistinct();
+  const n = 6, W = 560, HGT = 214, VY = 56, LY = 142;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT, class: 'wide' });
+  const gl = { cells: S('g'), text: S('g') };
+  svg.append(gl.cells, gl.text);
+  const cx = i => 56 + i * 72;
+  // static scaffolding
+  for (let i = 0; i < n; i++) {
+    gl.cells.append(S('rect', { x: cx(i) - 26, y: VY - 21, width: 52, height: 42, rx: 7, fill: 'var(--teal-soft)', stroke: 'var(--teal)', 'stroke-width': 1.2 }));
+    gl.text.append(textEl(cx(i), VY - 27, 'a[' + i + ']', { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9.5 }));
+    gl.cells.append(S('rect', { x: cx(i) - 20, y: LY - 15, width: 40, height: 30, rx: 6, fill: 'var(--panel)', stroke: 'var(--line)' }));
+    gl.text.append(textEl(cx(i), LY + 31, 'loser[' + i + ']', { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 9 }));
+  }
+  gl.cells.append(S('rect', { x: W - 92, y: LY - 21, width: 70, height: 42, rx: 8, fill: 'var(--copper-soft)', stroke: 'var(--copper)', 'stroke-width': 1.5 }));
+  gl.text.append(textEl(W - 57, LY - 27, 'MAX', { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 10, 'font-weight': 700 }));
+  const dynArrows = S('g'), dynText = S('g');
+  svg.append(dynArrows, dynText);
+  document.getElementById('max-canvas').append(svg);
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('max-controls'),
+    captionEl: document.getElementById('max-caption'),
+    metersEl: document.getElementById('max-meters'),
+    meters: [
+      { key: 'time', label: 'Time', cls: '', sub: 'rounds — O(1)' },
+      { key: 'procs', label: 'Processors', cls: '', sub: 'n(n−1)' }],
+    build: () => buildMaxFrames(values),
+    render: (f) => {
+      dynArrows.replaceChildren(); dynText.replaceChildren();
+      for (let i = 0; i < n; i++) {
+        dynText.append(textEl(cx(i), VY + 6, String(f.values[i]), {
+          fill: f.winner === i ? 'var(--good)' : 'var(--ink)', 'font-family': 'var(--mono)', 'font-size': 15, 'font-weight': 650 }));
+        dynText.append(textEl(cx(i), LY + 5.5, String(f.loser[i]), {
+          fill: f.loser[i] ? 'var(--bad)' : 'var(--good)', 'font-family': 'var(--mono)', 'font-size': 14, 'font-weight': 700 }));
+        if (f.writers.length && f.writers[i]) {
+          dynArrows.append(lineArrow(cx(i), VY + 25, cx(i), LY - 19, { width: 2.2, head: 7 }));
+          dynText.append(textEl(cx(i) + 21, (VY + LY) / 2 + 2, '×' + f.writers[i],
+            Object.assign({ fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 11, 'font-weight': 700 }, haloAttrs())));
+        }
+      }
+      if (f.result != null) {
+        dynText.append(textEl(W - 57, LY + 6, String(f.result), { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 16, 'font-weight': 700 }));
+        if (f.winner != null) dynArrows.append(lineArrow(cx(f.winner) + 24, VY + 10, W - 96, LY - 12, { width: 2.2, head: 7 }));
+      }
+    },
+    extraControls: (() => {
+      const reroll = H('button', { class: 'btn' }, '⟳ new values');
+      reroll.addEventListener('click', () => { values = rollDistinct(); maxApi.rebuild(true); });
+      return [reroll];
+    })(),
+  });
+  const maxApi = stepper;
+})();
+
+/* ============================================================
+   SIM 06 — Dally worked example
+   ============================================================ */
+(function simDally() {
+  let placement = 'compact';
+  const MAXSHELL = 5, U = 34, PADX = 20, PADY = 16;
+  const W = PADX * 2 + (2 * (MAXSHELL - 1) + 1) * U, HGT = PADY * 2 + (MAXSHELL + 1) * U + 10;
+  const X0 = W / 2, Y0 = HGT - PADY;               // core position
+  const px = x => X0 + x * U, py = y => Y0 - y * U;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${HGT}`, width: W, height: HGT });
+  const gl = { wires: S('g'), cells: S('g'), arrows: S('g'), text: S('g') };
+  svg.append(gl.wires, gl.cells, gl.arrows, gl.text);
+  document.getElementById('dally-canvas').append(svg);
+  const progEl = document.getElementById('dally-prog');
+
+  // static: wires + shells (H-tree spine like the repo figure)
+  gl.wires.append(S('line', { x1: X0, y1: Y0, x2: X0, y2: py(MAXSHELL), stroke: 'var(--line)', 'stroke-width': 2 }));
+  for (let k = 1; k <= MAXSHELL; k++) {
+    const xmax = MAXSHELL - k;
+    if (xmax > 0) gl.wires.append(S('line', { x1: px(-xmax), y1: py(k), x2: px(xmax), y2: py(k), stroke: 'var(--line)', 'stroke-width': 2 }));
+  }
+
+  const stepper = makeStepper({
+    controlsEl: document.getElementById('dally-controls'),
+    captionEl: document.getElementById('dally-caption'),
+    metersEl: document.getElementById('dally-meters'),
+    meters: [
+      { key: 'cost', label: 'Read cost', cls: 'energy', sub: 'cumulative' },
+      { key: 'instr', label: 'Instructions', cls: '', sub: 'of 5 (incl. ret)' }],
+    build: () => buildDallyCallFrames(placement),
+    render: (f) => {
+      // program listing
+      progEl.replaceChildren(...f.listing.map((ln, i) =>
+        H('span', { class: 'ln' + (i === f.line ? ' cur' : (f.line > -1 && i < f.line ? ' done' : '')) }, ln)));
+      gl.cells.replaceChildren(); gl.arrows.replaceChildren(); gl.text.replaceChildren();
+      // cells 1..25
+      for (let i = 1; i <= MAXSHELL * MAXSHELL; i++) {
+        const { x, y, k } = dallyCell(i);
+        const occ = f.mem[i];
+        const isRead = f.reads.some(r => r.cell === i);
+        const isWrite = f.write && f.write.cell === i;
+        gl.cells.append(S('rect', { x: px(x) - 13, y: py(y) - 13, width: 26, height: 26, rx: 5,
+          fill: isRead ? 'var(--copper-soft)' : occ ? (occ.kind === 'input' ? 'var(--teal-soft)' : 'var(--violet-soft)') : 'var(--panel)',
+          stroke: isRead ? 'var(--copper)' : isWrite ? 'var(--violet)' : occ ? (occ.kind === 'input' ? 'var(--teal)' : 'var(--violet)') : 'var(--grid-line)',
+          'stroke-width': isRead || isWrite ? 2 : 1 }));
+        gl.text.append(textEl(px(x) - 9, py(y) - 4.5, String(i), { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 6.5, 'text-anchor': 'start' }));
+        if (occ) {
+          gl.text.append(textEl(px(x), py(y) + 6, `${occ.label}=${occ.v}`, {
+            fill: occ.kind === 'input' ? 'var(--teal-text)' : 'var(--violet-text)',
+            'font-family': 'var(--mono)', 'font-size': 7.5, 'font-weight': 700 }));
+        }
+      }
+      // core
+      gl.cells.append(S('circle', { cx: X0, cy: Y0, r: 10, fill: 'var(--copper)' }));
+      gl.text.append(textEl(X0 + 16, Y0 + 4, 'core', { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 9, 'font-weight': 700, 'text-anchor': 'start' }));
+      // read arrows: cell -> core, priced
+      for (const r of f.reads) {
+        const { x, y } = dallyCell(r.cell);
+        gl.arrows.append(lineArrow(px(x), py(y) + 13, X0, Y0 - 12, { width: 2, head: 7 }));
+        gl.text.append(textEl((px(x) + X0) / 2 - 10, (py(y) + Y0) / 2, String(r.cost),
+          Object.assign({ fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 11, 'font-weight': 700 }, haloAttrs())));
+      }
+      // write-back: core -> cell, free (dashed)
+      if (f.write) {
+        const { x, y } = dallyCell(f.write.cell);
+        gl.arrows.append(S('path', { d: `M ${X0 - 8} ${Y0 - 8} L ${px(x)} ${py(y) + 14}`, fill: 'none',
+          stroke: 'var(--ink-3)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
+      }
+    },
+    extraControls: (() => {
+      const seg = H('div', { class: 'seg', role: 'group', 'aria-label': 'Input placement' });
+      const b1 = H('button', { class: 'on' }, 'a…e → 1…5');
+      const b2 = H('button', {}, 'a…e → 21…25');
+      b1.addEventListener('click', () => { placement = 'compact'; b1.classList.add('on'); b2.classList.remove('on'); stepper.rebuild(false); });
+      b2.addEventListener('click', () => { placement = 'far'; b2.classList.add('on'); b1.classList.remove('on'); stepper.rebuild(false); });
+      seg.append(b1, b2);
+      return [seg];
+    })(),
+  });
+})();
+
+/* ============================================================
+   SIM 07 — capstone: PRAM / Dally / Spatial tabs on shared values
+   ============================================================ */
+(function simCapstone() {
+  let values = rollVals(16);
+
+  // ---- tab machinery
+  const tabsRow = document.getElementById('cap-tabs-row');
+  const panes = { pram: document.getElementById('cap-pane-pram'), dally: document.getElementById('cap-pane-dally'), spatial: document.getElementById('cap-pane-spatial') };
+  const seg = H('div', { class: 'seg', role: 'tablist', 'aria-label': 'Model' });
+  const tabBtns = {};
+  for (const [key, lbl] of [['pram', 'PRAM'], ['dally', 'Dally core'], ['spatial', 'Spatial 4×4']]) {
+    tabBtns[key] = H('button', { class: key === 'pram' ? 'on' : '', role: 'tab', id: 'cap-tab-' + key,
+      'aria-selected': String(key === 'pram'), 'aria-controls': 'cap-pane-' + key,
+      onclick: () => setTab(key) }, lbl);
+    seg.append(tabBtns[key]);
+    panes[key].setAttribute('role', 'tabpanel');
+    panes[key].setAttribute('aria-labelledby', 'cap-tab-' + key);
+  }
+  const reroll = H('button', { class: 'btn' }, '⟳ new values (all tabs)');
+  tabsRow.append(seg, H('span', { class: 'spacer' }), reroll);
+  function setTab(key) {
+    for (const k of Object.keys(panes)) {
+      panes[k].hidden = k !== key;
+      tabBtns[k].classList.toggle('on', k === key);
+      tabBtns[k].setAttribute('aria-selected', String(k === key));
+    }
+  }
+
+  // ---- PRAM tab (reuse factory; no pane-local reroll — the all-tabs button owns the values)
+  const capPram = mountPramSum({ canvas: 'cap-pram-canvas', controls: 'cap-pram-controls', caption: 'cap-pram-caption', meters: 'cap-pram-meters' }, values,
+    { noReroll: true, outro: 'Now flip to the Dally and Spatial tabs: same numbers, real prices.' });
+
+  // ---- Dally tab
+  const MAXSHELL = 4, U = 40, PADX = 22, PADY = 16;
+  const W2 = PADX * 2 + (2 * (MAXSHELL - 1) + 1) * U, H2 = PADY * 2 + (MAXSHELL + 1) * U;
+  const X0 = W2 / 2, Y0 = H2 - PADY;
+  const px = x => X0 + x * U, py = y => Y0 - y * U;
+  const svgD = S('svg', { viewBox: `0 0 ${W2} ${H2}`, width: W2, height: H2 });
+  const glD = { wires: S('g'), cells: S('g'), arrows: S('g'), text: S('g') };
+  svgD.append(glD.wires, glD.cells, glD.arrows, glD.text);
+  document.getElementById('cap-dally-canvas').append(svgD);
+  glD.wires.append(S('line', { x1: X0, y1: Y0, x2: X0, y2: py(MAXSHELL), stroke: 'var(--line)', 'stroke-width': 2 }));
+  for (let k = 1; k <= MAXSHELL; k++) {
+    const xmax = MAXSHELL - k;
+    if (xmax > 0) glD.wires.append(S('line', { x1: px(-xmax), y1: py(k), x2: px(xmax), y2: py(k), stroke: 'var(--line)', 'stroke-width': 2 }));
+  }
+  const capDally = makeStepper({
+    controlsEl: document.getElementById('cap-dally-controls'),
+    captionEl: document.getElementById('cap-dally-caption'),
+    metersEl: document.getElementById('cap-dally-meters'),
+    meters: [
+      { key: 'cost', label: 'Read cost', cls: 'energy', sub: 'cumulative' },
+      { key: 'instr', label: 'Adds done', cls: '', sub: 'of 15' }],
+    build: () => buildDallySumFrames(values),
+    render: (f) => {
+      glD.cells.replaceChildren(); glD.arrows.replaceChildren(); glD.text.replaceChildren();
+      for (let i = 1; i <= 16; i++) {
+        const { x, y } = dallyCell(i);
+        const inGroup = f.group && f.group.cells.includes(i);
+        const isAcc = i === 1;
+        glD.cells.append(S('rect', { x: px(x) - 15, y: py(y) - 15, width: 30, height: 30, rx: 6,
+          fill: inGroup ? 'var(--copper-soft)' : isAcc ? 'var(--violet-soft)' : 'var(--teal-soft)',
+          stroke: inGroup ? 'var(--copper)' : isAcc ? 'var(--violet)' : 'var(--teal)', 'stroke-width': inGroup || isAcc ? 2 : 1 }));
+        glD.text.append(textEl(px(x) - 11, py(y) - 6, String(i), { fill: 'var(--ink-3)', 'font-family': 'var(--mono)', 'font-size': 7, 'text-anchor': 'start' }));
+        glD.text.append(textEl(px(x), py(y) + 7, String(isAcc ? f.acc : f.memNow[i - 1]), {
+          fill: isAcc ? 'var(--violet-text)' : 'var(--teal-text)', 'font-family': 'var(--mono)', 'font-size': 11, 'font-weight': 700 }));
+        if (inGroup) {
+          glD.arrows.append(lineArrow(px(x), py(y) + 15, X0, Y0 - 12, { width: 1.6, opacity: 0.8, head: 6 }));
+        }
+      }
+      glD.cells.append(S('circle', { cx: X0, cy: Y0, r: 10, fill: 'var(--copper)' }));
+      glD.text.append(textEl(X0 + 16, Y0 + 4, 'core', { fill: 'var(--copper-ink)', 'font-family': 'var(--mono)', 'font-size': 9, 'font-weight': 700, 'text-anchor': 'start' }));
+    },
+  });
+
+  // ---- Spatial tab
+  const CS = 62, CGAP = 8, PADS = 12;
+  const WS = PADS * 2 + 4 * CS + 3 * CGAP;
+  const svgS = S('svg', { viewBox: `0 0 ${WS} ${WS}`, width: WS, height: WS });
+  const glS = { cells: S('g'), arrows: S('g'), badges: S('g'), text: S('g') };
+  svgS.append(glS.cells, glS.arrows, glS.badges, glS.text);
+  document.getElementById('cap-spatial-canvas').append(svgS);
+  const sx = c => PADS + c * (CS + CGAP), scx = c => sx(c) + CS / 2;
+  const capSpatial = makeStepper({
+    controlsEl: document.getElementById('cap-spatial-controls'),
+    captionEl: document.getElementById('cap-spatial-caption'),
+    metersEl: document.getElementById('cap-spatial-meters'),
+    meters: [
+      { key: 'energy', label: 'Energy', cls: 'energy', sub: 'Σ distances' },
+      { key: 'rounds', label: 'Depth', cls: '', sub: 'message rounds' }],
+    build: () => buildSpatialReduceFrames(values),
+    render: (f) => {
+      glS.cells.replaceChildren(); glS.arrows.replaceChildren(); glS.badges.replaceChildren(); glS.text.replaceChildren();
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const hasBadge = f.badges.some(b => b.cell[0] === r && b.cell[1] === c);
+        glS.cells.append(S('rect', { x: sx(c), y: sx(r), width: CS, height: CS, rx: 7,
+          fill: hasBadge ? 'var(--copper-soft)' : 'var(--panel)', stroke: hasBadge ? 'var(--copper)' : 'var(--line)',
+          'stroke-width': hasBadge ? 1.8 : 1 }));
+        glS.text.append(textEl(scx(c), sx(r) + 22, String(f.vals[r * 4 + c]), {
+          fill: 'var(--ink)', 'font-family': 'var(--mono)', 'font-size': 13, 'font-weight': 600 }));
+      }
+      for (const a of f.arrows) {
+        glS.arrows.append(lineArrow(scx(a.from[1]), sx(a.from[0]) + CS / 2, scx(a.to[1]) + 10, sx(a.to[0]) + CS / 2 + 10,
+          { width: 2, opacity: 0.85, head: 7 }));
+      }
+      for (const b of f.badges) {
+        const bx = sx(b.cell[1]) + CS - 4, by = sx(b.cell[0]) + CS - 4;
+        const bw = b.text.length * 6.8 + 10;
+        glS.badges.append(S('rect', { x: bx - bw, y: by - 16, width: bw, height: 16, rx: 8, fill: 'var(--badge-teal)' }));
+        glS.text.append(textEl(bx - bw / 2, by - 4.5, b.text, { fill: 'var(--badge-text)', 'font-family': 'var(--mono)', 'font-size': 10, 'font-weight': 700 }));
+      }
+    },
+  });
+
+  reroll.addEventListener('click', () => {
+    values = rollVals(16);
+    capPram.setValues(values);
+    capDally.rebuild(true);
+    capSpatial.rebuild(true);
+  });
+})();
+
+/* expose pure builders for testing */
+window.__pram = { buildPramSumFrames, buildConflictScenarios, buildHSFrames, buildJumpFrames, buildMaxFrames,
+  dallyCell, readCost, buildDallyCallFrames, buildDallySumFrames, buildSpatialReduceFrames, CONFLICT_MEM0 };
+</script>
