@@ -255,37 +255,47 @@
   table.bounds td.f { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
   table.bounds tr.hl td { background: var(--copper-soft); }
 
-  /* ---------- cannon grid (HTML) ---------- */
-  .cannon-stage { position: relative; margin: 0 auto; }
-  .cannon-cell {
-    position: absolute; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
-    box-sizing: border-box;
+  /* ---------- cannon: systolic-style sliding stage (HTML) ---------- */
+  .cn-stage { position: relative; margin: 0 auto; }
+  .cn-track-h { position: absolute; height: 0; border-top: 1px dashed var(--teal); opacity: 0.25; pointer-events: none; }
+  .cn-track-v { position: absolute; width: 0; border-left: 1px dashed var(--violet); opacity: 0.25; pointer-events: none; }
+  .cn-pe {
+    position: absolute; box-sizing: border-box;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 7px;
+    transition: background 0.25s, border-color 0.25s;
   }
-  .cannon-cell .cval {
-    position: absolute; left: 0; right: 0; bottom: 7px; text-align: center;
-    font-family: var(--mono); font-size: 17px; font-weight: 600; color: var(--ink);
-    font-variant-numeric: tabular-nums;
+  .cn-pe .acc { font-family: var(--mono); font-size: 17px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .cn-pe .op { font-family: var(--mono); font-size: 10px; color: var(--ink-3); min-height: 14px; }
+  .cn-pe .lbl { position: absolute; top: 3px; right: 6px; font-family: var(--mono); font-size: 8.5px; color: var(--ink-3); opacity: 0.8; }
+  .cn-pe.active { background: var(--copper-soft); border-color: var(--copper); }
+  .cn-pe.active .op { color: var(--copper-ink); font-weight: 700; }
+  .cn-pe.done { background: var(--good-soft); border-color: var(--good); }
+  .cn-pe.done .acc { color: var(--good); }
+  .cn-badge {
+    position: absolute; width: 32px; height: 21px; border-radius: 5px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 21px; text-align: center;
+    color: var(--badge-text); pointer-events: none; z-index: 5;
+    transition: left 0.45s cubic-bezier(0.35, 0, 0.25, 1), top 0.45s cubic-bezier(0.35, 0, 0.25, 1), opacity 0.3s ease;
+    will-change: left, top;
   }
-  .cannon-cell .cl {
-    position: absolute; top: 3px; left: 6px; font-family: var(--mono); font-size: 9px; color: var(--ink-3);
-  }
-  .cannon-cell.mul { animation: mulflash 0.7s ease; }
-  @keyframes mulflash { 0% { background: var(--copper-soft); } 100% { background: var(--panel); } }
-  .chip {
-    position: absolute; width: 30px; height: 24px; border-radius: 6px;
-    font-family: var(--mono); font-size: 13px; font-weight: 650; line-height: 24px; text-align: center;
-    transition: transform 0.5s cubic-bezier(0.3, 0, 0.25, 1);
-    will-change: transform;
-  }
-  .chip.a { background: var(--teal-soft); color: var(--teal-text); border: 1px solid var(--teal); }
-  .chip.b { background: var(--violet-soft); color: var(--violet-text); border: 1px solid var(--violet); }
-  .chip.warp { animation: warpIn 0.5s ease; }
-  @keyframes warpIn { from { opacity: 0; } }
+  .cn-badge.a { background: var(--badge-teal); }
+  .cn-badge.b { background: var(--badge-violet); }
+  .cn-mats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin: 18px auto 4px; font-family: var(--mono); }
+  .cn-mats .mt { border-left: 2px solid var(--ink-3); border-right: 2px solid var(--ink-3); border-radius: 3px; padding: 2px 4px; }
+  .cn-mats table { border-collapse: collapse; }
+  .cn-mats td { font-size: 12px; padding: 1px 7px; text-align: center; font-variant-numeric: tabular-nums; }
+  .cn-mats .mop { font-family: var(--sans); font-size: 17px; color: var(--ink-3); }
+  .cn-mats .ttl { font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--ink-3); text-align: center; margin-bottom: 3px; }
+  .cn-mats .av { color: var(--teal-text); }
+  .cn-mats .bv { color: var(--violet-text); }
+  .cn-mats .c0 { color: var(--ink-3); opacity: 0.55; }
+  .cn-mats .cp { color: var(--copper-ink); }
+  .cn-mats .cd { color: var(--good); font-weight: 700; }
   .hint { font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
   @media (prefers-reduced-motion: reduce) {
-    .chip { transition: none; }
-    .chip.warp { animation: none; }
-    .cannon-cell.mul { animation: none; background: var(--copper-soft); }
+    .cn-badge, .cn-pe { transition: none; }
     * { scroll-behavior: auto !important; }
   }
 
@@ -492,8 +502,10 @@
     <p>
       This is <strong>Θ(n³) energy and Θ(n) depth</strong>, and the energy is optimal: multiplying by a
       row-reversal permutation matrix is a permutation of the rows, which already costs Ω(n³) on this layout
-      (Lemma 4.1). Watch the teal A-values slide left and the violet B-values slide up — wrap-around entries reappear
-      at the opposite edge (their messages still pay the full return distance) — while C accumulates in each cell.
+      (Lemma 4.1). Watch the teal A-values glide left along their row lanes and the violet B-values glide up their
+      column lanes — wrap-around entries slide out one edge while re-entering from the opposite one (the physical
+      message still pays the full return distance) — as every processor’s accumulator grows and the C matrix below
+      fills in. Press ▶︎ play to watch it run.
     </p>
   </div>
 
@@ -505,9 +517,10 @@
     </div>
     <div class="sim-controls" id="cannon-controls"></div>
     <div class="legend">
-      <span><span class="sw" style="background:var(--teal)"></span>A-entry (shifts ←)</span>
-      <span><span class="sw" style="background:var(--violet)"></span>B-entry (shifts ↑)</span>
-      <span>c = running dot product (bottom of each cell)</span>
+      <span><span class="sw" style="background:var(--badge-teal)"></span>A entries — slide ← on row lanes</span>
+      <span><span class="sw" style="background:var(--badge-violet)"></span>B entries — slide ↑ on column lanes</span>
+      <span><span class="sw" style="background:var(--copper)"></span>processor multiplying (a·b shown in cell)</span>
+      <span>c = running dot product</span>
     </div>
     <div class="sim-body"><div class="scrollx" id="cannon-canvas"></div></div>
     <div class="caption" id="cannon-caption"></div>
@@ -1300,54 +1313,63 @@ function buildScanFrames(side, values) {
 function buildCannonFrames(A, B) {
   const n = 4;
   const idx = (i, j) => i * n + j;
-  // chip positions: aPos[id] = [r,c]
-  let aPos = [], bPos = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { aPos[idx(i, j)] = [i, j]; bPos[idx(i, j)] = [i, j]; }
+  // chip positions: aPos[id] = [r,c]; qa/qb are CONTINUOUS lane coordinates
+  // (they only ever decrease, so the renderer can slide badges rigidly;
+  //  in-grid position = coordinate mod n).
+  let aPos = [], bPos = [], qa = [], qb = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    aPos[idx(i, j)] = [i, j]; bPos[idx(i, j)] = [i, j];
+    qa[idx(i, j)] = j;   // column coord of A[i][j] on row lane i
+    qb[idx(i, j)] = i;   // row coord of B[i][j] on column lane j
+  }
   const aVal = [], bVal = [];
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { aVal[idx(i, j)] = A[i][j]; bVal[idx(i, j)] = B[i][j]; }
   let C = Array.from({ length: n }, () => Array(n).fill(0));
-  let energy = 0, rounds = 0;
+  let energy = 0, rounds = 0, mulsDone = 0;
   const frames = [];
-  const snap = (caption, opts = {}) => frames.push(Object.assign({
-    caption, energy, rounds,
-    aPos: aPos.map(p => p.slice()), bPos: bPos.map(p => p.slice()),
-    C: C.map(row => row.slice()), mul: false, done: false }, opts));
 
   const occupancy = (pos, val) => {
     const gr = Array.from({ length: n }, () => Array(n).fill(0));
     pos.forEach((p, id) => { gr[p[0]][p[1]] = val[id]; });
     return gr;
   };
+  const snap = (caption, opts = {}) => frames.push(Object.assign({
+    caption, energy, rounds, mulsDone,
+    aPos: aPos.map(p => p.slice()), bPos: bPos.map(p => p.slice()),
+    qa: qa.slice(), qb: qb.slice(),
+    aG: occupancy(aPos, aVal), bG: occupancy(bPos, bVal),
+    C: C.map(row => row.slice()), mul: false, done: false }, opts));
 
-  snap(`Matrices <b>A</b> (teal) and <b>B</b> (violet) start in row-major order: processor (i,j) holds A[i,j] and B[i,j]; c = 0 everywhere. Press ▶ to skew.`);
+  snap(`Matrices <b>A</b> (teal) and <b>B</b> (violet) start in row-major order: processor (i,j) holds A[i,j] and B[i,j]; c = 0 everywhere. Press ▶ to skew, or ▶︎ play to watch the whole run.`);
 
   // skew A: row i left by i
   let e1 = 0;
-  aPos = aPos.map(([r, c]) => { const nc = ((c - r) % n + n) % n; e1 += Math.abs(c - nc); return [r, nc]; });
+  aPos = aPos.map((p, id) => { const [r, c] = p; const nc = ((c - r) % n + n) % n; e1 += Math.abs(c - nc); qa[id] -= r; return [r, nc]; });
   energy += e1; rounds += 1;
-  snap(`<b>Skew A:</b> row i shifts left circularly by i (row 0 stays). Wrap-around entries reappear at the right edge — shown as a jump, but their message still crosses the row (distance ${n}−i in row i; there are no wraparound wires). Energy <b>+${e1}</b>. Processor (i,j) now holds A[i, (i+j) mod ${n}].`);
+  snap(`<b>Skew A:</b> row i slides left by i along its lane (row 0 stays). Wrapping entries glide out the left edge and back in from the right — on the chip that message crosses the row (distance ${n}−i in row i; there are no wraparound wires). Energy <b>+${e1}</b>. Processor (i,j) now holds A[i, (i+j) mod ${n}].`);
 
   // skew B: col j up by j
   let e2 = 0;
-  bPos = bPos.map(([r, c]) => { const nr = ((r - c) % n + n) % n; e2 += Math.abs(r - nr); return [nr, c]; });
+  bPos = bPos.map((p, id) => { const [r, c] = p; const nr = ((r - c) % n + n) % n; e2 += Math.abs(r - nr); qb[id] -= c; return [nr, c]; });
   energy += e2; rounds += 1;
-  snap(`<b>Skew B:</b> column j shifts up circularly by j. Energy <b>+${e2}</b>. Now every processor (i,j) holds a matching pair A[i,k], B[k,j] with k = (i+j) mod ${n} — the diagonals line up.`);
+  snap(`<b>Skew B:</b> column j slides up by j along its lane. Energy <b>+${e2}</b>. Now every processor (i,j) holds a matching pair A[i,k], B[k,j] with k = (i+j) mod ${n} — the diagonals line up, and the systolic rhythm can start.`);
 
   for (let t = 1; t <= n; t++) {
     // multiply
     const aG = occupancy(aPos, aVal), bG = occupancy(bPos, bVal);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) C[r][c] += aG[r][c] * bG[r][c];
-    snap(`<b>Iteration ${t} — multiply:</b> every processor adds its local product a·b to c. No messages, no energy. E.g. p(0,0): c += ${aG[0][0]}·${bG[0][0]} = ${aG[0][0] * bG[0][0]} → ${C[0][0]}.`, { mul: true });
+    mulsDone = t;
+    snap(`<b>Beat ${t} — multiply:</b> all 16 processors fire at once; each shows its local product a·b and adds it to c (term ${t} of ${n} in every dot product). No messages, no energy. E.g. p(0,0): c += ${aG[0][0]}·${bG[0][0]} = ${aG[0][0] * bG[0][0]} → ${C[0][0]}.`, { mul: true });
 
-    // shift (skip after last multiply? paper does n full iterations; final shift restores the skewed layout)
+    // shift (paper does n full iterations; the final shift restores the skewed layout)
     let e3 = 0;
-    aPos = aPos.map(([r, c]) => { const nc = ((c - 1) % n + n) % n; e3 += Math.abs(c - nc); return [r, nc]; });
-    bPos = bPos.map(([r, c]) => { const nr = ((r - 1) % n + n) % n; e3 += Math.abs(r - nr); return [nr, c]; });
+    aPos = aPos.map((p, id) => { const [r, c] = p; const nc = ((c - 1) % n + n) % n; e3 += Math.abs(c - nc); qa[id] -= 1; return [r, nc]; });
+    bPos = bPos.map((p, id) => { const [r, c] = p; const nr = ((r - 1) % n + n) % n; e3 += Math.abs(r - nr); qb[id] -= 1; return [nr, c]; });
     energy += e3; rounds += 1;
     if (t < n) {
-      snap(`<b>Iteration ${t} — shift:</b> A moves one step left, B one step up (circular). ${2 * n * n} messages: most are distance-1 hops; the ${2 * n} wrap-arounds jump to the opposite edge but their messages travel distance ${n - 1}. Energy <b>+${e3}</b>.`);
+      snap(`<b>Beat ${t} — shift:</b> the whole A layer slides one lane-step left, the whole B layer one step up. ${2 * n * n} messages: most are distance-1 hops; the ${2 * n} wrapping entries re-enter from the opposite edge but their messages travel distance ${n - 1}. Energy <b>+${e3}</b>.`);
     } else {
-      snap(`<b>Iteration ${n} — final shift:</b> one more shift returns A and B to the skewed layout, ready for the next multiplication. Energy <b>+${e3}</b>.`);
+      snap(`<b>Beat ${n} — final shift:</b> one more slide returns A and B to the skewed layout, ready for the next multiplication. Energy <b>+${e3}</b>.`);
     }
   }
 
@@ -1356,56 +1378,72 @@ function buildCannonFrames(A, B) {
     let s = 0; for (let k = 0; k < n; k++) s += A[i][k] * B[k][j]; return s;
   }));
   const ok = ref.every((row, i) => row.every((v, j) => v === C[i][j]));
-  snap(`<b>Done.</b> After ${n} multiply rounds every pair A[i,k]·B[k,j] has met exactly once at processor (i,j). Total energy <b>${energy}</b> = Θ(n³) — optimal for this layout — with Θ(n) depth. The naive replicate-everything schedule would burn Ω(n<sup>9/2</sup>) on sending A alone.`,
+  snap(`<b>Done.</b> After ${n} multiply beats every pair A[i,k]·B[k,j] has met exactly once at processor (i,j). Total energy <b>${energy}</b> = Θ(n³) — optimal for this layout — with Θ(n) depth. The naive replicate-everything schedule would burn Ω(n<sup>9/2</sup>) on sending A alone.`,
     { done: true, ok, ref });
   return frames;
 }
 
 (function simCannon() {
-  const n = 4, cellPx = 88, gapPx = 10;
-  const stageW = n * cellPx + (n - 1) * gapPx, stageH = stageW;
+  // Systolic-array-style stage: the 4×4 PE grid sits in the middle of a
+  // 6×6-cell canvas with one margin lane on every side. A entries ride
+  // dashed row lanes (sliding left), B entries ride column lanes (sliding
+  // up). Each entry is drawn by 3 "representatives" one grid-period apart
+  // on its lane, so a wrap is a rigid slide: one representative exits an
+  // edge while the next one glides in from the opposite edge — no jumps.
+  const n = 4, CELL = 76, GAP = 10, STRIDE = CELL + GAP, M = 1, REPS = 3;
+  const stageW = (n + 2 * M) * STRIDE - GAP, stageH = stageW;
+  const ox = M * STRIDE, oy = M * STRIDE;
   const canvas = document.getElementById('cannon-canvas');
   const checkEl = document.getElementById('cannon-check');
   let A = roll(), B = roll();
   function roll() { return Array.from({ length: n }, () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9))); }
 
-  const stage = H('div', { class: 'cannon-stage', style: `width:${stageW}px;height:${stageH}px;` });
-  const cells = [], cvals = [];
-  for (let r = 0; r < n; r++) { cells.push([]); cvals.push([]);
-    for (let c = 0; c < n; c++) {
-      const cval = H('div', { class: 'cval' }, '0');
-      const cell = H('div', { class: 'cannon-cell',
-        style: `left:${c * (cellPx + gapPx)}px;top:${r * (cellPx + gapPx)}px;width:${cellPx}px;height:${cellPx}px;` },
-        H('div', { class: 'cl' }, `${r},${c}`), cval);
-      stage.append(cell); cells[r].push(cell); cvals[r].push(cval);
-    } }
-  // chips
-  const chipsA = [], chipsB = [];
-  for (let id = 0; id < n * n; id++) {
-    const ca = H('div', { class: 'chip a' }, '0');
-    const cb = H('div', { class: 'chip b' }, '0');
-    stage.append(ca, cb); chipsA.push(ca); chipsB.push(cb);
-  }
-  canvas.append(stage);
-  const posA = (r, c) => [c * (cellPx + gapPx) + 6, r * (cellPx + gapPx) + 16];
-  const posB = (r, c) => [c * (cellPx + gapPx) + cellPx - 36, r * (cellPx + gapPx) + 16];
+  const stage = H('div', { class: 'cn-stage', style: `width:${stageW}px;height:${stageH}px;` });
+  for (let i = 0; i < n; i++)
+    stage.append(H('div', { class: 'cn-track-h', style: `left:0;top:${oy + i * STRIDE + CELL / 2}px;width:${stageW}px;` }));
+  for (let j = 0; j < n; j++)
+    stage.append(H('div', { class: 'cn-track-v', style: `top:0;left:${ox + j * STRIDE + CELL / 2}px;height:${stageH}px;` }));
 
-  // Wrap-around entries jump to the opposite edge (with a fade-in) instead of
-  // sliding backwards across the whole grid — the energy meter still charges
-  // the full travel distance.
-  const prevA = Array(n * n).fill(null), prevB = Array(n * n).fill(null);
-  function moveChip(chip, x, y, jump, warp) {
-    chip.classList.remove('warp');
-    if (jump) {
-      chip.style.transition = 'none';
-      chip.style.transform = `translate(${x}px, ${y}px)`;
-      void chip.offsetWidth;
-      chip.style.transition = '';
-      if (warp) chip.classList.add('warp');
-    } else {
-      chip.style.transform = `translate(${x}px, ${y}px)`;
+  const peEls = [], accEls = [], opEls = [];
+  for (let r = 0; r < n; r++) { peEls.push([]); accEls.push([]); opEls.push([]);
+    for (let c = 0; c < n; c++) {
+      const acc = H('div', { class: 'acc' }, '0');
+      const op = H('div', { class: 'op' }, '');
+      const pe = H('div', { class: 'cn-pe',
+        style: `left:${ox + c * STRIDE}px;top:${oy + r * STRIDE}px;width:${CELL}px;height:${CELL}px;` },
+        H('div', { class: 'lbl' }, `${r},${c}`), op, acc);
+      stage.append(pe); peEls[r].push(pe); accEls[r].push(acc); opEls[r].push(op);
+    } }
+
+  // badge representatives: aB[id][m] rides row lane floor(id/n) at lane
+  // coordinate qa[id] + m·n; bB[id][m] rides column lane id%n at qb[id] + m·n
+  const aB = [], bB = [];
+  for (let id = 0; id < n * n; id++) {
+    aB.push([]); bB.push([]);
+    for (let m = 0; m < REPS; m++) {
+      const a = H('div', { class: 'cn-badge a', style: 'opacity:0' }, '0');
+      const b = H('div', { class: 'cn-badge b', style: 'opacity:0' }, '0');
+      stage.append(a, b); aB[id].push(a); bB[id].push(b);
     }
   }
+  const matsEl = H('div', { class: 'cn-mats' });
+  canvas.append(H('div', { style: `width:${stageW}px;margin:0 auto;` }, stage, matsEl));
+
+  // visibility on a lane: full inside the grid, dimmed in the margin lanes, hidden beyond
+  const laneOpacity = (q) => (q >= 0 && q <= n - 1) ? '1' : (q >= -M && q <= n - 1 + M) ? '0.35' : '0';
+
+  let curIdx = 0, totalFrames = 0, playTimer = null;
+  const playB = H('button', { class: 'btn', 'aria-label': 'Play all steps' }, '▶︎ play');
+  function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } playB.textContent = '▶︎ play'; }
+  playB.addEventListener('click', () => {
+    if (playTimer) { stopPlay(); return; }
+    if (curIdx >= totalFrames - 1) stepperR.go(0);
+    playB.textContent = '⏸ pause';
+    playTimer = setInterval(() => {
+      if (curIdx >= totalFrames - 1) stopPlay();
+      else stepperR.go(curIdx + 1);
+    }, 1000);
+  });
 
   const stepper = makeStepper({
     controlsEl: document.getElementById('cannon-controls'),
@@ -1414,25 +1452,43 @@ function buildCannonFrames(A, B) {
     meters: [
       { key: 'energy', label: 'Energy', cls: 'energy', sub: 'cumulative' },
       { key: 'rounds', label: 'Rounds', cls: '', sub: 'message rounds' }],
-    build: () => buildCannonFrames(A, B),
-    render: (f) => {
-      for (let id = 0; id < n * n; id++) {
-        const [ar, ac] = f.aPos[id], [br, bc] = f.bPos[id];
-        const [ax, ay] = posA(ar, ac), [bx, by] = posB(br, bc);
-        // A only ever moves left (a rightward delta = wrap); B only up (downward = wrap)
-        const wrapA = prevA[id] !== null && ac > prevA[id][1];
-        const wrapB = prevB[id] !== null && br > prevB[id][0];
-        moveChip(chipsA[id], ax, ay, prevA[id] === null || wrapA, wrapA);
-        moveChip(chipsB[id], bx, by, prevB[id] === null || wrapB, wrapB);
-        prevA[id] = [ar, ac]; prevB[id] = [br, bc];
-        chipsA[id].textContent = String(Aflat(id));
-        chipsB[id].textContent = String(Bflat(id));
-      }
+    build: () => { const fr = buildCannonFrames(A, B); totalFrames = fr.length; return fr; },
+    render: (f, i) => {
+      curIdx = i;
+      // PEs: accumulator, current op, state
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        cvals[r][c].textContent = String(f.C[r][c]);
-        cells[r][c].classList.remove('mul');
-        if (f.mul) { void cells[r][c].offsetWidth; cells[r][c].classList.add('mul'); }
+        accEls[r][c].textContent = String(f.C[r][c]);
+        opEls[r][c].textContent = f.mul ? `${f.aG[r][c]}·${f.bG[r][c]}` : '';
+        peEls[r][c].classList.toggle('active', !!f.mul);
+        peEls[r][c].classList.toggle('done', !!f.done);
       }
+      // badges: 3 representatives per entry, one period apart on the lane
+      for (let id = 0; id < n * n; id++) {
+        const row = Math.floor(id / n), col = id % n;
+        for (let m = 0; m < REPS; m++) {
+          const qA = f.qa[id] + m * n;
+          const ea = aB[id][m];
+          ea.textContent = String(A[row][col]);
+          ea.style.left = `${ox + qA * STRIDE + 5}px`;
+          ea.style.top = `${oy + row * STRIDE + 8}px`;
+          ea.style.opacity = laneOpacity(qA);
+          const qB = f.qb[id] + m * n;
+          const eb = bB[id][m];
+          eb.textContent = String(B[row][col]);
+          eb.style.left = `${ox + col * STRIDE + CELL - 37}px`;
+          eb.style.top = `${oy + qB * STRIDE + 8}px`;
+          eb.style.opacity = laneOpacity(qB);
+        }
+      }
+      // A × B = C panel, with per-term progress coloring
+      const td = (v, cls) => `<td class="${cls}">${v}</td>`;
+      const tbl = (mat, cls) => `<div><div class="ttl">${cls === 'av' ? 'A' : 'B'}</div><div class="mt"><table>` +
+        mat.map(row => `<tr>${row.map(v => td(v, cls)).join('')}</tr>`).join('') + `</table></div></div>`;
+      const cCls = f.done ? 'cd' : (f.mulsDone > 0 ? 'cp' : 'c0');
+      const cTbl = `<div><div class="ttl">C — ${f.done ? 'complete' : `${f.mulsDone} of ${n} terms`}</div><div class="mt"><table>` +
+        f.C.map(row => `<tr>${row.map(v => td(f.mulsDone > 0 ? v : '—', cCls)).join('')}</tr>`).join('') + `</table></div></div>`;
+      matsEl.innerHTML = tbl(A, 'av') + `<span class="mop">×</span>` + tbl(B, 'bv') + `<span class="mop">=</span>` + cTbl;
+      // verification strip
       if (f.done) {
         checkEl.innerHTML = f.ok
           ? `<span class="okpill">✓ C = A·B</span>&nbsp; verified against a direct computation of all ${n * n} dot products.`
@@ -1443,13 +1499,11 @@ function buildCannonFrames(A, B) {
     },
     extraControls: (() => {
       const reroll = H('button', { class: 'btn' }, '⟳ new matrices');
-      reroll.addEventListener('click', () => { A = roll(); B = roll(); stepperR.rebuild(true); });
-      return [reroll];
+      reroll.addEventListener('click', () => { stopPlay(); A = roll(); B = roll(); stepperR.rebuild(true); });
+      return [playB, reroll];
     })(),
   });
   const stepperR = stepper;
-  function Aflat(id) { return A[Math.floor(id / n)][id % n]; }
-  function Bflat(id) { return B[Math.floor(id / n)][id % n]; }
 })();
 
 /* expose pure builders for testing */
